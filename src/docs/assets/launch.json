@@ -26,22 +26,20 @@
 //   固定 8081。各 profile 的預設 port 不一致，一律以參數覆寫，
 //   前端 .env.dev 的 VITE_API_BASE_URL_V2 也以 8081 為準。
 //
-// envFile
-//   本後端啟動範本不使用 envFile；profile、port 與下方 JWT secret 均由 args 傳入。
-//   注意：這與前端 rdss_front/.env.dev 是兩件事。前端仍須將 dev mode 的 API
+// envFile（兩組都必填）
+//   指向 rdss_backend_api_new/.env，載入三個金鑰：
+//     JASYPT_ENCRYPTOR_PASSWORD、SPRING_DATASOURCE_PASSWORD、JWT_SECRET
+//   兩個 profile 的設定檔都沒有 fallback，少了就連不上資料庫、登入失敗。
+//   取值方式：向技術負責人索取 set-secrets-local.bat，放到
+//            rdss_backend_api_new/scripts/，再把裡面三個變數抄進 .env，
+//            格式 KEY=VALUE，不加 set、不加引號。
+//   ⚠ .env 與 set-secrets-local.bat 都已列入 .gitignore，不得 commit。
+//   ⚠ 不要改 application-{profile}.yml 補預設值：Fortify 要求設定檔不得有明碼金鑰。
+//   注意：這與前端 rdss_front/.env.dev 是兩個檔案。前端仍須將 dev mode 的 API
 //         指向 http://localhost:8081/；若有 .env.dev.local，該檔會覆蓋 .env.dev，
 //         也必須確認其值。DB 再由本檔所選 profile 決定。
 //   ⚠ .env.dev 僅供 dev／地端測試使用；個人為連本機 8081 所做的暫時修改，
 //     未經團隊確認不得擅自 commit、push 或隨版本上板。
-//
-// --jwt.secret（只有 UAT 那組需要）
-//   application-localuat.yml 寫的是 ${JWT_SECRET:}，沒有 fallback 預設值，
-//   不注入就會是空字串，導致 JWT 簽章失敗、登入拿不到有效 token。
-//   取值方式：打開 rdss_backend_api_new/src/main/resources/application-local.yml，
-//            找到 jwt.secret 那行 ${JWT_SECRET:○○○}，把 ○○○ 整段複製過來。
-//   SIT 那組不需要，因為 application-local.yml 已內建 fallback。
-//   ⚠ 不要改 application-localuat.yml 補 fallback：該行有 Fortify 註解，
-//     要求正式環境不得設 fallback 預設值。
 //
 // 【切換環境】
 //   Ctrl+Shift+D 開 Run and Debug → 下拉選要的那組 → F5
@@ -57,7 +55,8 @@
             "cwd": "${workspaceFolder}",
             "mainClass": "<後端啟動類別完整路徑>",
             "projectName": "<Java Projects 面板顯示的專案名稱>",
-            "args": "--spring.profiles.active=local --server.port=8081"
+            "args": "--spring.profiles.active=local --server.port=8081",
+            "envFile": "${workspaceFolder}/rdss_backend_api_new/.env"
         },
         {
             "type": "java",
@@ -66,7 +65,8 @@
             "cwd": "${workspaceFolder}",
             "mainClass": "<後端啟動類別完整路徑>",
             "projectName": "<Java Projects 面板顯示的專案名稱>",
-            "args": "--spring.profiles.active=localuat --server.port=8081 --jwt.secret=<見上方填寫說明，從 application-local.yml 複製>"
+            "args": "--spring.profiles.active=localuat --server.port=8081",
+            "envFile": "${workspaceFolder}/rdss_backend_api_new/.env"
         }
     ]
 }
