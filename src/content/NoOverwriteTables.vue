@@ -1,6 +1,6 @@
 <template>
   <div>
-    <p class="muted" style="margin-bottom: 24px;">DBA 倒資料（固化）時不會被來源環境覆蓋的 18 張表。改這些表的 SQL，SIT 跑完後板橋 UAT、資服司 UAT 與正式環境都要各自再跑一次。</p>
+    <p class="muted" style="margin-bottom: 24px;">DBA 倒資料時不會被來源環境覆蓋的 18 張表。改這些表要「固化」：SIT 跑完後，板橋 UAT、資服司 UAT 與正式環境都要各自再跑一次 SQL。</p>
 
     <!-- 結論 -->
     <div style="margin-bottom: 32px;">
@@ -42,7 +42,7 @@
     <!-- PG 怎麼用 -->
     <div style="margin-bottom: 32px;">
       <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">PG 要怎麼用這份清單</h3>
-      <p style="margin-bottom: 12px;">DBA 平常用「固化」（把 SIT 資料倒進板橋 UAT／資服司 UAT）更新測試環境。同一支 SQL 在 SIT 跑完後要不要再去其他環境跑，看目標表在不在這 18 張裡：</p>
+      <p style="margin-bottom: 12px;">兩個用語先分清楚：<strong>倒資料</strong>是 DBA 把 SIT 資料整批倒進板橋 UAT／資服司 UAT 更新測試環境，每次倒過去的資料都不同；<strong>固化</strong>是對倒資料不會碰的表，在每個環境各下一次 SQL，把設定固定下來。同一支 SQL 在 SIT 跑完後要不要再去其他環境跑，看目標表在不在這 18 張裡：</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -54,12 +54,12 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>A. 固化帶過去</strong></td>
+              <td><strong>A. 倒資料會帶過去</strong></td>
               <td>目標表<strong>不在</strong> 18 張清單</td>
-              <td>只在 SIT 執行；交付說明寫「SIT 已改，下次固化會帶到板橋 UAT／資服司 UAT，DBA 不用另外跑」。</td>
+              <td>只在 SIT 執行；交付說明寫「SIT 已改，下次倒資料會帶到板橋 UAT／資服司 UAT，DBA 不用另外跑」。</td>
             </tr>
             <tr>
-              <td><strong>B. 固化不帶，要直接下 SQL</strong></td>
+              <td><strong>B. 要固化（各環境下 SQL）</strong></td>
               <td>目標表<strong>在</strong> 18 張清單（MAIL_TEMPLATE、RDSYS_CONFIG、RDSYS_PERMISSION* 都是）</td>
               <td>SIT 跑完後，板橋 UAT、資服司 UAT（rdssuat）要<strong>各自</strong>再執行一次，正式環境上線時也要；DBA 執行單逐環境列狀態欄（已執行／待執行）。</td>
             </tr>
