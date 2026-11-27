@@ -36,7 +36,7 @@
             </svg>
             {{ isDownloading ? '打包中...' : '下載規範MD檔' }}
           </button>
-          <span class="text-xs sm:text-sm text-gray-500">最後編輯日期：2026-11-24</span>
+          <span class="text-xs sm:text-sm text-gray-500">最後編輯日期：2026-11-27</span>
         </div>
       </div>
     </header>
@@ -204,9 +204,10 @@ const sections = [
   { id: 'section-16', title: '16. 錯誤代碼與例外日誌', component: defineAsyncComponent(() => import('@/content/ErrorCodeLogging.vue')) },
   { id: 'section-17', title: '17. SIT 資料匯入不覆蓋表', component: defineAsyncComponent(() => import('@/content/NoOverwriteTables.vue')), protected: true },
   { id: 'section-18', title: '18. Jira 問題單建單與狀態流程', component: defineAsyncComponent(() => import('@/content/JiraTicketRules.vue')) },
+  { id: 'section-19', title: '19. 異動紀錄功能代碼', component: defineAsyncComponent(() => import('@/content/AuditLogFuncCode.vue')) },
   // ⚠️ 規則：測試環境與測試帳號永遠排在最後兩項，新增規範請插在它們上方。詳見 _dev-notes/_SECTION_ORDER_RULE.md
-  { id: 'appendix', title: '19. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')), protected: true },
-  { id: 'section-last', title: '20. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')), protected: true }
+  { id: 'appendix', title: '20. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')), protected: true },
+  { id: 'section-last', title: '21. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')), protected: true }
 ]
 
 const activeSection = ref(sections[0]?.id || '')

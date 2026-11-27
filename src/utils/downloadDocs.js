@@ -19,6 +19,7 @@ import doc14 from '@/docs/14-地端啟動與環境DB切換.md?raw'
 import doc15 from '@/docs/15-Git上板流程.md?raw'
 import doc16 from '@/docs/16-錯誤代碼與例外日誌.md?raw'
 import doc18 from '@/docs/18-Jira問題單.md?raw'
+import doc19 from '@/docs/19-異動紀錄功能代碼.md?raw'
 
 // 附件：非 .md 的可取用範本
 import launchJson from '@/docs/assets/launch.json?raw'
@@ -40,7 +41,8 @@ const docs = [
   { name: '14-地端啟動與環境DB切換.md', content: doc14 },
   { name: '15-Git上板流程.md', content: doc15 },
   { name: '16-錯誤代碼與例外日誌.md', content: doc16 },
-  { name: '18-Jira問題單.md', content: doc18 }
+  { name: '18-Jira問題單.md', content: doc18 },
+  { name: '19-異動紀錄功能代碼.md', content: doc19 }
 ]
 
 // 非 .md 的附件，放在 ZIP 內的 assets/ 子資料夾
