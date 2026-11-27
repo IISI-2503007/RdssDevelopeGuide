@@ -32,7 +32,7 @@
     <div style="margin-bottom: 48px;">
       <h3 style="font-size: 1.25rem; margin-bottom: 20px; color: var(--text);">🔢 四條規則</h3>
 
-      <h4 style="margin-bottom: 12px; font-size: 1rem; color: var(--text);">1. 功能代碼寫功能代碼，不寫頁面代號</h4>
+      <h4 style="margin-bottom: 12px; font-size: 1rem; color: var(--text);">1. 功能代碼用查到的，不拿手邊的頁面代號來填</h4>
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
         <thead>
           <tr style="background: var(--c-bg-gray-100);">
@@ -42,12 +42,12 @@
           </tr>
         </thead>
         <tbody>
-          <tr><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">✓</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">功能代碼：模組_四碼數字</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);"><code>ADM_0106</code>、<code>PTM_0309</code>、<code>RFM_0501</code></td></tr>
-          <tr><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">❌</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">頁面代號／API 代號</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);"><code>ADM011B01</code>、<code>PTM032B01</code>、<code>QSP_042B07</code></td></tr>
+          <tr><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">✓</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">依規則 2 查到的功能代碼</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);"><code>ADM_0106</code>、<code>PTM_0309</code>、<code>RFM_0501</code>（舊系統有記）；<code>ADM_210B01</code>（舊系統沒有，權限表的代碼就是這個）</td></tr>
+          <tr><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">❌</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">直接拿 controller 的頁面代號／API 代號來填</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);"><code>ADM011B01</code>、<code>PTM032B01</code>、<code>QSP_042B07</code></td></tr>
           <tr><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">❌</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">兩種混寫</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);"><code>RFM032B01(RFM_0501)</code></td></tr>
         </tbody>
       </table>
-      <p style="margin-bottom: 28px; color: var(--text); line-height: 1.8;">頁面代號是新系統 controller 的 URI 前綴，只用在 API 路徑，不是功能代碼。</p>
+      <p style="margin-bottom: 28px; color: var(--text); line-height: 1.8;">判斷對錯看的是「規則 2 查不查得到」，不是長相。頁面代號是新系統 controller 的 URI 前綴，只用在 API 路徑；舊系統留下來的功能代碼多半是「模組_四碼數字」，新系統才有的功能在權限表的代碼則有 <code style="background: var(--c-bg-gray-100); padding: 2px 6px; border-radius: 4px;">ADM_210B01</code>、<code style="background: var(--c-bg-gray-100); padding: 2px 6px; border-radius: 4px;">PNR_023B01</code> 這種格式，查到什麼就用什麼。</p>
 
       <h4 style="margin-bottom: 12px; font-size: 1rem; color: var(--text);">2. 代碼與名稱的來源</h4>
       <p style="margin-bottom: 8px; color: var(--text);">依序判斷，逐條成立才往下：</p>
@@ -56,6 +56,23 @@
         <li>舊系統沒記這個功能 → 代碼與名稱照權限表 <code style="background: var(--c-bg-gray-100); padding: 2px 6px; border-radius: 4px;">RDSYS_PERMISSION</code> 的 <code>FUNC_CODE</code>／<code>NAME_TEXT</code>。</li>
         <li>兩邊都沒有 → 不自己編，提出來討論後補進本章。</li>
       </ol>
+      <p style="margin-bottom: 8px; color: var(--text);">去哪裡查：</p>
+      <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px;">
+        <thead>
+          <tr style="background: var(--c-bg-gray-100);">
+            <th style="text-align: left; padding: 8px; border: 1px solid var(--c-border-gray-200); width: 100px;">來源</th>
+            <th style="text-align: left; padding: 8px; border: 1px solid var(--c-border-gray-200);">查法</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">舊系統</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">開 <code>oldest\NCAEJB\src\nca\util\log\types\FType&lt;模組&gt;.java</code>，用功能名稱找；操作行為看同目錄 <code>LogType&lt;模組&gt;.java</code></td></tr>
+          <tr><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">權限表</td><td style="padding: 8px; border: 1px solid var(--c-border-gray-200);">本站沒有列出權限表的內容（563 筆，會異動），直接查資料庫。欄位說明見第 11 章</td></tr>
+        </tbody>
+      </table>
+      <pre style="margin: 0 0 16px 0;">-- 用功能名稱或舊系統路徑找權限表的功能代碼（板橋 SIT）
+SELECT FUNC_CODE, NAME_TEXT, ACTION_PATH
+  FROM dbo.RDSYS_PERMISSION
+ WHERE NAME_TEXT LIKE N'%公文簽辦%';</pre>
       <div style="padding: 16px; background: var(--c-bg-amber-100); border-left: 4px solid var(--c-border-amber-500); border-radius: 8px; margin-bottom: 28px;">
         <p style="color: var(--c-text-amber-800); line-height: 1.8;">異動紀錄的代碼與權限表的代碼是兩套來源，舊系統時代就不完全一致（例：釋出案件管理在異動紀錄是 <code style="background: var(--c-bg-amber-200); padding: 2px 6px; border-radius: 4px;">PTM_0309</code>，在權限表是 <code style="background: var(--c-bg-amber-200); padding: 2px 6px; border-radius: 4px;">PTM_0310</code>）。舊系統有記的功能<strong>一律照舊系統的紀錄寫法</strong>，新紀錄才會和歷史紀錄排在同一個代碼底下。</p>
       </div>
@@ -143,7 +160,7 @@ logService.createLog(disableReason,            // actionDetail
     <div style="margin-bottom: 48px; padding: 20px; background: var(--c-bg-emerald-50); border-left: 4px solid var(--c-border-emerald-600); border-radius: 8px;">
       <h4 style="margin-bottom: 12px; color: var(--c-text-emerald-800); font-size: 1.1rem;">✅ 檢查清單</h4>
       <ul style="color: var(--c-text-emerald-800);">
-        <li>FUNC_CODE 是「模組_四碼數字」，不是頁面代號</li>
+        <li>FUNC_CODE 是照規則 2 查到的，不是順手填的頁面代號</li>
         <li>代碼與名稱查過舊系統 FType*／LogType*；舊系統沒有才用權限表</li>
         <li>動作寫在 ACTION_TYPE，FUNC_NAME 沒有「新增／啟用／停用」字樣</li>
         <li>同一個代碼在整個專案只有一種名稱</li>
@@ -154,12 +171,13 @@ logService.createLog(disableReason,            // actionDetail
 
     <!-- 檢查 SQL -->
     <div style="margin-bottom: 48px;">
-      <h4 style="margin-bottom: 12px; font-size: 1rem; color: var(--text);">檢查下拉有沒有長出不合規則的列（板橋 SIT）</h4>
-      <pre style="margin: 0 0 12px 0;">SELECT FUNC_CODE, FUNC_NAME, COUNT(*) AS N, MAX(ACTION_TIME) AS LAST_TIME
-  FROM dbo.RDSYS_USER_OP_LOG
- WHERE FUNC_CODE NOT LIKE '[A-Z][A-Z][A-Z][_][0-9][0-9][0-9][0-9]'
- GROUP BY FUNC_CODE, FUNC_NAME;</pre>
-      <p style="color: var(--text); line-height: 1.8;">目前只會回「ADM_210B01 公文簽辦人員設定」一列（權限表本來就是這個代碼）；多出別的就是有人寫了頁面代號。</p>
+      <h4 style="margin-bottom: 12px; font-size: 1rem; color: var(--text);">檢查有沒有寫出權限表查不到的代碼（板橋 SIT）</h4>
+      <pre style="margin: 0 0 12px 0;">SELECT L.FUNC_CODE, L.FUNC_NAME, COUNT(*) AS N, MAX(L.ACTION_TIME) AS LAST_TIME
+  FROM dbo.RDSYS_USER_OP_LOG L
+ WHERE NOT EXISTS (SELECT 1 FROM dbo.RDSYS_PERMISSION P WHERE P.FUNC_CODE = L.FUNC_CODE)
+ GROUP BY L.FUNC_CODE, L.FUNC_NAME
+ ORDER BY L.FUNC_CODE;</pre>
+      <p style="color: var(--text); line-height: 1.8;">2026-11-27 的結果是 8 列，都是舊系統自己的代碼：PTM_0603、PTM_0605、PTM_0607、PTM_0608、PTM_0610、PTM_0905、QSP_0107、QSP_0109。多出別的列時回規則 2 核對：舊系統 FType* 查得到就沒問題，查不到就是寫錯了。</p>
     </div>
 
     <!-- 現況 -->
