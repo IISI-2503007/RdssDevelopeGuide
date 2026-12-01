@@ -36,6 +36,31 @@
       </div>
     </div>
 
+    <div style="margin-bottom: 32px;">
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">板橋新增 UAT：四組分期測試環境（2026-12-01）</h3>
+      <p class="muted" style="margin-bottom: 16px;">前端網址依使用者附圖；後端 API 使用 HTTP 8080、不加 /api。這批是板橋 UAT，不是資服司 RDSSUAT。</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th>前端包／本地 env</th><th>前端網站（HTTP 80）</th><th>後端 API Base URL</th><th>預期 DB</th></tr></thead>
+          <tbody>
+            <tr><td><code>rdss0101f1</code></td><td><a href="http://35.221.206.17/" target="_blank" rel="noopener noreferrer" style="color: var(--c-text-indigo-600);">http://35.221.206.17/</a></td><td><code>http://34.81.189.203:8080</code></td><td><code>rdss_0101</code></td></tr>
+            <tr><td><code>rdss0415f2</code></td><td><a href="http://34.80.114.33/" target="_blank" rel="noopener noreferrer" style="color: var(--c-text-indigo-600);">http://34.80.114.33/</a></td><td><code>http://35.236.179.123:8080</code></td><td><code>rdss_0415</code></td></tr>
+            <tr><td><code>rdss0620f3</code></td><td><a href="http://34.80.232.15/" target="_blank" rel="noopener noreferrer" style="color: var(--c-text-indigo-600);">http://34.80.232.15/</a></td><td><code>http://35.201.182.147:8080</code></td><td><code>rdss_0620</code></td></tr>
+            <tr><td><code>rdss0924f4</code></td><td><a href="http://34.80.133.176/" target="_blank" rel="noopener noreferrer" style="color: var(--c-text-indigo-600);">http://34.80.133.176/</a></td><td><code>http://35.201.146.142:8080</code></td><td><code>rdss_0924</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul style="padding-left: 20px; line-height: 1.9;">
+        <li>f3 前端正確位址為 <code>34.80.232.15</code>；前次清單誤寫的 <code>34.80.23.125</code> 不使用。前端網址不加 8080。</li>
+        <li>本地四個 <code>.env.rdss…</code> 的 <code>VITE_API_BASE_URL</code> 與 <code>VITE_API_BASE_URL_V2</code> 均指定對應後端的 <code>:8080</code>，不加 <code>/api</code>。env 保留本地並排除 Git。</li>
+        <li>建置時載入對應 env 的值，再執行 <code>npm run build:uat</code>，保留 <code>mode=uat</code>、<code>VITE_NODE_ENV=uat</code> 與閒置逾時設定；不要直接以四個新名稱作 Vite mode。</li>
+        <li>DB 由後端／SE 設定，前端 env 只選 API。表中 DB 是指定配對，仍須在後端驗證實際連線。</li>
+        <li>資料選用：員額、成效用 0620；甄選、國民年金優先用 0415；管考依情境用 0101／0415；役男用 0924。資料年份須另確認。</li>
+        <li>2026-12-01 下載四包已核對新版 API 為本表 8080 位址；舊版 API base 未設定，為相對網址，與本地兩組明確設定不同。尚未驗證線上登入或 DB 配對。</li>
+        <li>下載包名稱雖為 <code>rdssuat…</code>，本批仍屬板橋 UAT；不可因檔名套用資服司 reverse proxy 設定。11/30 的後端 80 port 舊包不作為 8080 新版。</li>
+      </ul>
+    </div>
+
     <!-- Swagger 連結 -->
     <div style="margin-bottom: 32px;">
       <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">Swagger 連結</h3>

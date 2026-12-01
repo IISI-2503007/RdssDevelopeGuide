@@ -12,6 +12,12 @@
       </p>
     </div>
 
+    <p class="muted" style="margin-bottom: 24px;">
+      2026-12-01：板橋新增四組分期 UAT 的網站／API／DB 配對請見「測試環境」章節。
+      前端 HTTP 80、後端 API HTTP 8080，不加 /api；前端 env 不能切 DB，既有 local／localuat 也不會自動改連日期 DB。
+      四份 env 留本地，載入各份設定後仍以 build:uat 建置。
+    </p>
+
     <div style="margin-bottom: 32px;">
       <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">Profile 與資料庫對照</h3>
       <div class="table-wrap">
