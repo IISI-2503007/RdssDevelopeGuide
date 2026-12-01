@@ -38,7 +38,7 @@
 
     <div style="margin-bottom: 32px;">
       <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">板橋新增 UAT：四組分期測試環境（2026-12-01）</h3>
-      <p class="muted" style="margin-bottom: 16px;">前端網址依使用者附圖；後端 API 使用 HTTP 8080、不加 /api。這批是板橋 UAT，不是資服司 RDSSUAT。</p>
+      <p class="muted" style="margin-bottom: 16px;">2026-12-01 使用者已逐一測試並確認下列四個前端網址可連線。後端 API 使用 HTTP 8080、不加 /api。這批是板橋 UAT，不是資服司 RDSSUAT。</p>
       <div class="table-wrap" style="margin-bottom: 16px;">
         <table>
           <thead><tr><th>前端包／本地 env</th><th>前端網站（HTTP 80）</th><th>後端 API Base URL</th><th>預期 DB</th></tr></thead>
@@ -55,8 +55,9 @@
         <li>本地四個 <code>.env.rdss…</code> 的 <code>VITE_API_BASE_URL</code> 與 <code>VITE_API_BASE_URL_V2</code> 均指定對應後端的 <code>:8080</code>，不加 <code>/api</code>。env 保留本地並排除 Git。</li>
         <li>建置時載入對應 env 的值，再執行 <code>npm run build:uat</code>，保留 <code>mode=uat</code>、<code>VITE_NODE_ENV=uat</code> 與閒置逾時設定；不要直接以四個新名稱作 Vite mode。</li>
         <li>DB 由後端／SE 設定，前端 env 只選 API。表中 DB 是指定配對，仍須在後端驗證實際連線。</li>
-        <li>資料選用：員額、成效用 0620；甄選、國民年金優先用 0415；管考依情境用 0101／0415；役男用 0924。資料年份須另確認。</li>
-        <li>2026-12-01 下載四包已核對新版 API 為本表 8080 位址；舊版 API base 未設定，為相對網址，與本地兩組明確設定不同。尚未驗證線上登入或 DB 配對。</li>
+        <li>資料選用：員額、成效用 0620；甄選、國民年金優先用 0415；管考依情境用 0101／0415；役男用 0924。成效須先填完，原用人單位、績優單位才能接續新年度員額申請。資料年份須另確認。</li>
+        <li>基金薪資需月初資料，確切 DB 待確認；出境不受資料日期影響，依問題情境選庫。國民年金上半年資料皆可，考量 6/20 可能太晚，優先用 0415。</li>
+        <li>2026-12-01 下載四包已核對新版 API 為本表 8080 位址；舊版 API base 未設定，為相對網址，與本地兩組明確設定不同。使用者已確認四個前端網址可連，不延伸視為全部功能或 DB 配對已驗證。</li>
         <li>下載包名稱雖為 <code>rdssuat…</code>，本批仍屬板橋 UAT；不可因檔名套用資服司 reverse proxy 設定。11/30 的後端 80 port 舊包不作為 8080 新版。</li>
       </ul>
     </div>
