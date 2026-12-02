@@ -8,10 +8,11 @@
       <article class="card" style="background: var(--c-bg-red-50); border-color: var(--c-border-red-300);">
         <ol style="margin: 0; padding-left: 20px; line-height: 1.9; color: var(--c-text-red-800); list-style: decimal;">
           <li>PG 依本章做出交付包（一個 zip），先在板橋 SIT 試跑（<code>@Apply=0</code>，不寫入），並對過本章最後的「交付前檢查清單」。</li>
-          <li>看目標表決定交給誰：
+          <li>看目標表決定誰在板橋 SIT 執行、包交給誰：
             <ul style="margin: 4px 0; padding-left: 20px; list-style: disc;">
-              <li><strong>在 18 張不覆蓋表</strong>（一包裡只要有一張就算）：交給 <strong>alvis.wu</strong>（不在時交 SA）。板橋 SIT 要不要改、怎麼改由 alvis.wu 決定，再由他通知 DBA 同步其他板橋環境。PG 不自行寫入。</li>
-              <li><strong>其他</strong>（一般資料表的修正、改資料表結構）：交給 <strong>DBA</strong>，同一則訊息副本給 alvis.wu（不在時副本給 SA）。DBA 執行板橋環境，含板橋 SIT。</li>
+              <li><strong>在 18 張不覆蓋表</strong>：<strong>PG 自己</strong>在板橋 SIT 執行（試跑 → <code>@Apply=1</code> → 驗證），結果寫進執行單，再把包交給 <strong>alvis.wu</strong> 覆核（不在時交 SA）。alvis.wu 覆核後通知 DBA 同步其他板橋環境。</li>
+              <li><strong>其他</strong>（一般資料表的修正、改資料表結構）：PG 只試跑，不寫入。包交給 <strong>DBA</strong>，同一則訊息副本給 alvis.wu（不在時副本給 SA）。DBA 執行板橋環境，含板橋 SIT。</li>
+              <li>PG 可以自己在板橋 SIT 寫入的只有不覆蓋表。同一個任務同時改到兩種表時，分成兩包。</li>
             </ul>
           </li>
           <li>交付的訊息附一句話：改了什麼、為什麼（有 Jira 單就附單號）、哪些環境要跑、什麼時候要生效。</li>
@@ -19,7 +20,7 @@
           <li>資服司 UAT 與正式環境 PG 不用處理：執行單照樣把這兩列要不要跑寫清楚，後續由 alvis.wu 處理。</li>
         </ol>
       </article>
-      <p class="muted" style="margin-top: 12px; font-size: 0.9rem;">前端、後端 PG 都適用。自己在板橋 SIT 測試用、測完就還原的暫時資料，不在本章範圍。權限表（RDSYS_PERMISSION*）的異動內容怎麼寫另依第 11、13 章，交付包格式同本章。</p>
+      <p class="muted" style="margin-top: 12px; font-size: 0.9rem;">前端、後端 PG 都適用。權限表（RDSYS_PERMISSION*）的異動內容怎麼寫另依第 11、13 章，交付包格式同本章。</p>
     </div>
 
     <!-- 分類 -->
@@ -32,7 +33,7 @@
             <tr>
               <th style="width: 200px;">分類</th>
               <th>條件</th>
-              <th style="width: 150px;">交給誰</th>
+              <th style="width: 190px;">交給誰</th>
               <th>要跑哪些環境</th>
             </tr>
           </thead>
@@ -248,7 +249,12 @@ END CATCH;</code></pre>
       <article class="card" style="background: var(--c-bg-amber-100); border-color: var(--c-border-amber-400);">
         <p style="margin: 0; color: var(--c-text-amber-800);"><strong>📌 兩個值不要對調：</strong>前者填資料庫名、後者填執行個體名。2026-11-06 發生過填反，腳本直接報錯。</p>
       </article>
-      <p style="margin-top: 12px;">板橋 SIT 由 PG 先試跑：<code>@Apply=0</code>，確認回 <code>DRY_RUN_ROLLED_BACK</code> 與預期筆數，把筆數寫進執行單當參考值。正式寫入（<code>@Apply=1</code>）PG 不自己跑，任何環境都一樣。</p>
+      <p style="margin: 12px 0 8px;">板橋 SIT 一律由 PG 先試跑：<code>@Apply=0</code>，確認回 <code>DRY_RUN_ROLLED_BACK</code> 與預期筆數，把筆數寫進執行單當參考值。</p>
+      <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
+        <li>不覆蓋表：PG 接著自己 <code>@Apply=1</code> 執行、跑驗證，把板橋 SIT 那列寫成「已執行」。</li>
+        <li>其他的表：PG 到試跑為止，寫入交給 DBA。</li>
+        <li>板橋 SIT 以外的環境，PG 都不自己執行。</li>
+      </ul>
     </div>
 
     <!-- 交付前檢查清單 -->
@@ -307,7 +313,7 @@ END CATCH;</code></pre>
 <script setup>
 const categories = [
   { name: 'A. 倒資料會帶過去', when: '改的是資料，目標表不在 18 張不覆蓋表', to: 'DBA', todo: '板橋 SIT 一次。下次倒資料會帶到其他環境；其他板橋環境要在倒資料前就生效，執行單列出來各跑一次。' },
-  { name: 'B. 要固化', when: '改的是資料，目標表在 18 張不覆蓋表', to: 'alvis.wu', todo: '每個環境各一次：板橋 SIT、板橋 UAT、資服司 UAT，正式環境上線時。' },
+  { name: 'B. 要固化', when: '改的是資料，目標表在 18 張不覆蓋表', to: 'PG 自己在板橋 SIT 執行後，交 alvis.wu 覆核', todo: '每個環境各一次：板橋 SIT、板橋 UAT、資服司 UAT，正式環境上線時。' },
   { name: 'C. 改資料表結構', when: '加欄位、建表、改型別（DDL）', to: 'DBA', todo: '倒資料不會改結構，每個環境各一次。' },
   { name: 'D. 每次倒完資料後重跑', when: '目標表會被倒資料蓋回舊值，但該環境每次都需要這個值', to: '有不覆蓋表交 alvis.wu，否則交 DBA', todo: '該環境每次倒完資料後一次。' }
 ]
@@ -340,7 +346,7 @@ const sheetSections = [
 ]
 
 const environments = [
-  { env: '板橋 SIT', host: '104.199.162.243', db: 'rdss', server: 'ff987e01f09eba3', who: 'PG 只試跑。寫入：不覆蓋表由 alvis.wu 決定，其他由 DBA' },
+  { env: '板橋 SIT', host: '104.199.162.243', db: 'rdss', server: 'ff987e01f09eba3', who: '不覆蓋表：PG 自己。其他：DBA（PG 只試跑）' },
   { env: '板橋 UAT', host: '104.199.162.243', db: 'rdss_n', server: 'ff987e01f09eba3', who: 'DBA' },
   { env: '板橋分期測試', host: '104.199.162.243', db: 'rdss_0101、rdss_0415、rdss_0620、rdss_0924', server: 'ff987e01f09eba3', who: 'DBA' },
   { env: '資服司 UAT（rdssuat）', host: '10.193.15.100', db: 'rdss', server: '執行前由執行的人查', who: 'PG 不用處理，由 alvis.wu 協調' },
@@ -352,7 +358,7 @@ const checklist = [
   '五個檔齊全，檔名照規則',
   '環境表有板橋 SIT、板橋 UAT、資服司 UAT、正式四列，每列有實值、現況、狀態、由誰執行',
   'forward 有主機／資料庫檢查、@Apply、交易、自我檢查、結果列，可重複執行',
-  'forward 在板橋 SIT 試跑過，結果寫進執行單',
+  'forward 在板橋 SIT 試跑過，結果寫進執行單；不覆蓋表的包已在板橋 SIT 執行並驗證通過',
   'verification 是唯讀，最後回 PASS／FAIL',
   'rollback 可用，或已寫明為什麼不提供',
   '步驟是「第 N 步」，每步寫了應該看到什麼',
