@@ -11,7 +11,8 @@
           <li>PG 把 zip 交給 <strong>alvis.wu</strong> 審核。<strong>PG 不直接交給 DBA。</strong></li>
           <li>alvis.wu 審核通過後轉交 DBA。</li>
           <li>alvis.wu 不在時，交給 <strong>SA</strong>，由 SA 交付 DBA 並負責溝通。</li>
-          <li>DBA 執行後的結果畫面回給執行單上寫的回報對象（做這包的 PG）；PG 把執行單環境表的狀態改成「已執行」並註明日期。</li>
+          <li>DBA 執行後的結果畫面、執行中遇到的錯誤，<strong>一律先回給 alvis.wu</strong>（由 SA 轉交的那一包回給 SA），不直接回給 PG。</li>
+          <li>alvis.wu（或 SA）把結果轉給做這包的 PG；PG 把執行單環境表的狀態改成「已執行」並註明日期。</li>
         </ol>
       </article>
       <p class="muted" style="margin-top: 12px; font-size: 0.9rem;">前端、後端 PG 都適用。審核看的就是本章最後的「送審前檢查清單」。權限表（RDSYS_PERMISSION*）的異動內容怎麼寫另依第 11、13 章，交付包格式同本章。</p>
@@ -199,7 +200,7 @@ END CATCH;</code></pre>
         <li>每一步都有：開哪個檔、要不要改東西（改哪一行、改成什麼）、執行後應該看到的欄位與值。</li>
         <li>條件一個一行。不寫「三者皆成立」這種要讀的人自己拆的話。</li>
         <li>不用自己編的代號（G1、方案甲）。</li>
-        <li>寫明結果回報給誰。</li>
+        <li>結果與錯誤的回報對象一律寫「alvis.wu（不在時 SA）」，不寫 PG 自己。</li>
       </ul>
 
       <article class="card" style="background: var(--c-bg-red-50); border-color: var(--c-border-red-300);">
@@ -349,6 +350,7 @@ const checklist = [
   'verification 是唯讀，最後回 PASS／FAIL',
   'rollback 可用，或已寫明為什麼不提供',
   '步驟是「第 N 步」，每步寫了應該看到什麼',
+  '結果與錯誤的回報對象寫 alvis.wu（不在時 SA）',
   '沒有密碼、金鑰、個資、簡體字',
   '一包只有一個來源的異動',
   'SHA256SUMS.txt 與檔案相符'
