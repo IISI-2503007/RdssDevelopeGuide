@@ -30,7 +30,7 @@ BEGIN TRY
  -- 【自我檢查:異動後不該再有符合舊條件的資料;還有就取消】
  DECLARE @Remaining int=(SELECT COUNT(*) FROM dbo.【表名】 WHERE 【舊條件】);
  IF @Remaining>0
-  THROW 53001,N'【仍有未處理的資料,已取消。請把 02_verification.sql 的結果回報 alvis.wu。】',1;
+  THROW 53001,N'【仍有未處理的資料,已取消。請把 02_verification.sql 的結果回覆在收到這包的訊息。】',1;
 
  IF @Apply=1 COMMIT TRANSACTION; ELSE ROLLBACK TRANSACTION;
  SELECT CASE WHEN @Apply=1 THEN 'COMMITTED' ELSE 'DRY_RUN_ROLLED_BACK' END AS RESULT, DB_NAME() AS DATABASE_NAME,
