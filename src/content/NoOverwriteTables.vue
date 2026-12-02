@@ -66,6 +66,7 @@
           </tbody>
         </table>
       </div>
+      <p style="margin-top: 12px;">要請 DBA 執行時，交付包的格式（執行單、SQL 四件組、審核與轉交流程）見第 20 章「DBA 交付包」。</p>
       <article class="card" style="background: var(--c-bg-amber-100); border-color: var(--c-border-amber-400); margin-top: 16px;">
         <p style="margin: 0; color: var(--c-text-amber-800);"><strong>📌 常見踩雷：</strong>選單權限（RDSYS_PERMISSION 系列）與郵件範本（MAIL_TEMPLATE）在 SIT 改好就以為各環境都有。它們都在 18 張裡，沒給 DBA 執行單去 UAT 跑，UAT 就會看不到選單或寄舊內容。</p>
       </article>
@@ -232,7 +233,7 @@ WHERE S_CODE = '【S_CODE】';</code></pre>
           <li>若作業方式無法直接排除，先備份 SIT 既有內容，作業後完整還原並驗證，不可直接沿用來源環境資料。</li>
           <li>作業完成後至少複查五件事：<code>IS_TESTING</code> 仍為 Y、兩筆 <code>PTM_*_WEB_API_URL</code> 仍為 ncauat 測試機網址、<code>SCHEDULE_RUN_HOST</code> 仍為該環境主機 hostname、六項選單權限仍掛 24 且受訓役男帳號皆有 24 角色、戶役政系統資料交換選單（<code>PTM_0906</code>）仍存在且掛角色 2。</li>
           <li><code>ACCOUNT</code> 不在不覆蓋清單，倒資料後要重跑一次「入營日已過的受訓役男 19→18」修正並對新進來的未入營 19 帳號補 24，否則 KAN-2054 現象會回來。</li>
-          <li>清單有增減時，同步更新來源 md 與本頁並註記異動日期。</li>
+          <li>清單有增減時，同步更新來源 md、本頁與第 20 章「DBA 交付包」的 18 張表名，並註記異動日期。</li>
         </ol>
       </article>
     </div>

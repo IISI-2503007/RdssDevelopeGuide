@@ -20,9 +20,14 @@ import doc15 from '@/docs/15-Git上板流程.md?raw'
 import doc16 from '@/docs/16-錯誤代碼與例外日誌.md?raw'
 import doc18 from '@/docs/18-Jira問題單.md?raw'
 import doc19 from '@/docs/19-異動紀錄功能代碼.md?raw'
+import doc20 from '@/docs/20-DBA交付包.md?raw'
 
 // 附件：非 .md 的可取用範本
 import launchJson from '@/docs/assets/launch.json?raw'
+import dbaSheet from '@/docs/assets/dba-package/00_DBA執行單.md?raw'
+import dbaForward from '@/docs/assets/dba-package/01_forward_範本.sql?raw'
+import dbaVerification from '@/docs/assets/dba-package/02_verification.sql?raw'
+import dbaRollback from '@/docs/assets/dba-package/03_rollback_範本.sql?raw'
 
 const docs = [
   { name: '01-API協作規則.md', content: doc01 },
@@ -42,12 +47,17 @@ const docs = [
   { name: '15-Git上板流程.md', content: doc15 },
   { name: '16-錯誤代碼與例外日誌.md', content: doc16 },
   { name: '18-Jira問題單.md', content: doc18 },
-  { name: '19-異動紀錄功能代碼.md', content: doc19 }
+  { name: '19-異動紀錄功能代碼.md', content: doc19 },
+  { name: '20-DBA交付包.md', content: doc20 }
 ]
 
 // 非 .md 的附件，放在 ZIP 內的 assets/ 子資料夾
 const assets = [
-  { name: 'launch.json', content: launchJson }
+  { name: 'launch.json', content: launchJson },
+  { name: 'dba-package/00_DBA執行單.md', content: dbaSheet },
+  { name: 'dba-package/01_forward_範本.sql', content: dbaForward },
+  { name: 'dba-package/02_verification.sql', content: dbaVerification },
+  { name: 'dba-package/03_rollback_範本.sql', content: dbaRollback }
 ]
 
 export async function downloadAllDocs() {

@@ -18,7 +18,7 @@
 
 ---
 
-## 目前章節順序（2026-11-27）
+## 目前章節順序（2026-12-02）
 
 | 順序 | id | 標題 | 元件 |
 | --- | --- | --- | --- |
@@ -41,8 +41,9 @@
 | 17 | `section-17` | SIT 資料匯入不覆蓋表（🔒 protected，無對應 .md） | NoOverwriteTables.vue |
 | 18 | `section-18` | Jira 問題單建單與狀態流程 | JiraTicketRules.vue |
 | 19 | `section-19` | 異動紀錄功能代碼 | AuditLogFuncCode.vue |
-| **20（倒數第二）** | `appendix` | **測試環境** ⚠️ | TestEnvironment.vue |
-| **21（最後）** | `section-last` | **測試帳號** ⚠️ | TestAccounts.vue |
+| 20 | `section-20` | DBA 交付包（範本在 `src/docs/assets/dba-package/`） | DbaDeliverable.vue |
+| **21（倒數第二）** | `appendix` | **測試環境** ⚠️ | TestEnvironment.vue |
+| **22（最後）** | `section-last` | **測試帳號** ⚠️ | TestAccounts.vue |
 
 ---
 

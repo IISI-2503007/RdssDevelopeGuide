@@ -1,0 +1,30 @@
+-- 【案名】還原:【還原成什麼狀態】。平常不用跑,【什麼情況才執行】。
+-- 【不提供還原的項目:寫原因與替代做法;都能還原就刪掉這行】
+-- @Apply=0 試跑 ROLLBACK;@Apply=1 才 COMMIT。
+SET NOCOUNT ON;
+SET XACT_ABORT ON;
+DECLARE @ExpectedDatabase sysname=N'REPLACE_DATABASE';
+DECLARE @ExpectedServer nvarchar(128)=N'REPLACE_SERVER';
+DECLARE @Apply bit=0;
+
+SELECT CONVERT(nvarchar(128),SERVERPROPERTY('ServerName')) AS SERVER_NAME, DB_NAME() AS DATABASE_NAME, GETDATE() AS EXECUTED_AT;
+
+IF DB_NAME()<>@ExpectedDatabase OR CONVERT(nvarchar(128),SERVERPROPERTY('ServerName'))<>@ExpectedServer
+ THROW 53000,N'Database/server mismatch.',1;
+
+BEGIN TRY
+ BEGIN TRANSACTION;
+
+ -- 【還原本體】
+ UPDATE dbo.【表名】 SET 【欄位】=【舊值】
+ WHERE 【條件】;
+ DECLARE @RestoredRows int=@@ROWCOUNT;
+
+ IF @Apply=1 COMMIT TRANSACTION; ELSE ROLLBACK TRANSACTION;
+ SELECT CASE WHEN @Apply=1 THEN 'COMMITTED' ELSE 'DRY_RUN_ROLLED_BACK' END AS RESULT, DB_NAME() AS DATABASE_NAME,
+  @RestoredRows AS RESTORED_ROWS;
+END TRY
+BEGIN CATCH
+ IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+ THROW;
+END CATCH;

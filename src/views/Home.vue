@@ -36,7 +36,7 @@
             </svg>
             {{ isDownloading ? '打包中...' : '下載規範MD檔' }}
           </button>
-          <span class="text-xs sm:text-sm text-gray-500">最後編輯日期：2026-12-01</span>
+          <span class="text-xs sm:text-sm text-gray-500">最後編輯日期：2026-12-02</span>
         </div>
       </div>
     </header>
@@ -206,8 +206,9 @@ const sections = [
   { id: 'section-18', title: '18. Jira 問題單建單與狀態流程', component: defineAsyncComponent(() => import('@/content/JiraTicketRules.vue')) },
   { id: 'section-19', title: '19. 異動紀錄功能代碼', component: defineAsyncComponent(() => import('@/content/AuditLogFuncCode.vue')) },
   // ⚠️ 規則：測試環境與測試帳號永遠排在最後兩項，新增規範請插在它們上方。詳見 _dev-notes/_SECTION_ORDER_RULE.md
-  { id: 'appendix', title: '20. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')), protected: true },
-  { id: 'section-last', title: '21. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')), protected: true }
+  { id: 'section-20', title: '20. DBA 交付包', component: defineAsyncComponent(() => import('@/content/DbaDeliverable.vue')) },
+  { id: 'appendix', title: '21. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')), protected: true },
+  { id: 'section-last', title: '22. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')), protected: true }
 ]
 
 const activeSection = ref(sections[0]?.id || '')
