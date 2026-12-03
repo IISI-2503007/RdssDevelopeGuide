@@ -29,6 +29,8 @@ import dbaForward from '@/docs/assets/dba-package/01_forward_範本.sql?raw'
 import dbaVerification from '@/docs/assets/dba-package/02_verification.sql?raw'
 import dbaRollback from '@/docs/assets/dba-package/03_rollback_範本.sql?raw'
 
+// protected: true 的項目對應 Home.vue 上鎖的章節，未解鎖時不打包。
+// Home.vue 的 sections 改了哪章上鎖，這裡要一起改。
 const docs = [
   { name: '01-API協作規則.md', content: doc01 },
   { name: '02-參數一致性.md', content: doc02 },
@@ -39,38 +41,42 @@ const docs = [
   { name: '07-上傳格式.md', content: doc07 },
   { name: '08-下載格式.md', content: doc08 },
   { name: '09-下拉選單API.md', content: doc09 },
-  { name: '10-GraphAPI寄信.md', content: doc10 },
-  { name: '11-頁面權限.md', content: doc11 },
+  { name: '10-GraphAPI寄信.md', content: doc10, protected: true },
+  { name: '11-頁面權限.md', content: doc11, protected: true },
   { name: '12-Fortify掃描規則.md', content: doc12 },
-  { name: '13-權限模型與最大管理員規範.md', content: doc13 },
-  { name: '14-地端啟動與環境DB切換.md', content: doc14 },
+  { name: '13-權限模型與最大管理員規範.md', content: doc13, protected: true },
+  { name: '14-地端啟動與環境DB切換.md', content: doc14, protected: true },
   { name: '15-Git上板流程.md', content: doc15 },
-  { name: '16-錯誤代碼與例外日誌.md', content: doc16 },
-  { name: '18-Jira問題單.md', content: doc18 },
-  { name: '19-異動紀錄功能代碼.md', content: doc19 },
-  { name: '20-DBA交付包.md', content: doc20 }
+  { name: '16-錯誤代碼與例外日誌.md', content: doc16, protected: true },
+  { name: '18-Jira問題單.md', content: doc18, protected: true },
+  { name: '19-異動紀錄功能代碼.md', content: doc19, protected: true },
+  { name: '20-DBA交付包.md', content: doc20, protected: true }
 ]
 
 // 非 .md 的附件，放在 ZIP 內的 assets/ 子資料夾
 const assets = [
-  { name: 'launch.json', content: launchJson },
-  { name: 'dba-package/00_DBA執行單.md', content: dbaSheet },
-  { name: 'dba-package/01_forward_範本.sql', content: dbaForward },
-  { name: 'dba-package/02_verification.sql', content: dbaVerification },
-  { name: 'dba-package/03_rollback_範本.sql', content: dbaRollback }
+  { name: 'launch.json', content: launchJson, protected: true },
+  { name: 'dba-package/00_DBA執行單.md', content: dbaSheet, protected: true },
+  { name: 'dba-package/01_forward_範本.sql', content: dbaForward, protected: true },
+  { name: 'dba-package/02_verification.sql', content: dbaVerification, protected: true },
+  { name: 'dba-package/03_rollback_範本.sql', content: dbaRollback, protected: true }
 ]
 
-export async function downloadAllDocs() {
+export async function downloadAllDocs({ includeProtected = false } = {}) {
   const zip = new JSZip()
   const folder = zip.folder('RDSS專案-前後端協作規範')
+  const allowed = item => includeProtected || !item.protected
 
-  for (const doc of docs) {
+  for (const doc of docs.filter(allowed)) {
     folder.file(doc.name, doc.content)
   }
 
-  const assetFolder = folder.folder('assets')
-  for (const asset of assets) {
-    assetFolder.file(asset.name, asset.content)
+  const allowedAssets = assets.filter(allowed)
+  if (allowedAssets.length) {
+    const assetFolder = folder.folder('assets')
+    for (const asset of allowedAssets) {
+      assetFolder.file(asset.name, asset.content)
+    }
   }
 
   const blob = await zip.generateAsync({ type: 'blob' })

@@ -13,14 +13,14 @@
             <tr><th style="width: 120px;">標籤</th><th>誰提的</th><th>修完誰複測</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>PMO驗測</code></td><td>PMO 提出的</td><td>交回 PM（Feeble Liu），PM 丟回 PMO 自己測</td></tr>
+            <tr><td><code>PMO驗測</code></td><td>PMO 提出的</td><td>交回 PM，PM 丟回 PMO 自己測</td></tr>
             <tr><td><code>自行驗測</code></td><td>不是 PMO 提的，我們自己發現的（資服司驗測現場、內部自測、開發時發現）</td><td>該模組測試負責人複測</td></tr>
           </tbody>
         </table>
       </div>
       <ul>
         <li>建單時一定選一個，沒選就看不出修完該轉給誰。</li>
-        <li><strong>種類只看標籤，不看建立人</strong>：PMO 的單是小助理用 Feeble Liu 帳號建的，但 PM 偶爾也會自己建資服司的單。</li>
+        <li><strong>種類只看標籤，不看建立人</strong>：PMO 的單是小助理用 PM 帳號建的，但 PM 偶爾也會自己建資服司的單。</li>
       </ul>
     </div>
 
@@ -34,18 +34,18 @@
           </thead>
           <tbody>
             <tr><td>建單</td><td>建單人</td><td>確認是問題</td><td>待處理</td><td>該模組 PG</td></tr>
-            <tr><td>建單</td><td>建單人</td><td>一看就是新需求或暫時不修</td><td>待確認</td><td>Feeble Liu</td></tr>
+            <tr><td>建單</td><td>建單人</td><td>一看就是新需求或暫時不修</td><td>待確認</td><td>PM</td></tr>
             <tr><td>處理</td><td>PG</td><td>修完，<code>自行驗測</code> 的單</td><td>已修正</td><td>該模組測試負責人</td></tr>
-            <tr><td>處理</td><td>PG</td><td>修完，<code>PMO驗測</code> 的單</td><td>已修正</td><td>Feeble Liu</td></tr>
-            <tr><td>處理</td><td>PG</td><td>修不了或判定是新需求</td><td>待確認</td><td>Feeble Liu</td></tr>
-            <tr><td>複測</td><td>測試負責人</td><td>複測通過</td><td>完成</td><td>Feeble Liu</td></tr>
+            <tr><td>處理</td><td>PG</td><td>修完，<code>PMO驗測</code> 的單</td><td>已修正</td><td>PM</td></tr>
+            <tr><td>處理</td><td>PG</td><td>修不了或判定是新需求</td><td>待確認</td><td>PM</td></tr>
+            <tr><td>複測</td><td>測試負責人</td><td>複測通過</td><td>完成</td><td>PM</td></tr>
             <tr><td>複測</td><td>測試負責人</td><td>複測沒過</td><td>退回修改</td><td>該模組 PG，留言寫哪裡沒過</td></tr>
           </tbody>
         </table>
       </div>
       <ul>
         <li>「處理中」在統計上 = Jira 的 進行中 ＋ 退回修改。</li>
-        <li>不會有「PG 修完丟給測試人員、測試人員再押待確認」：新需求／修不了在 PG 那一步就押待確認轉 Feeble。</li>
+        <li>不會有「PG 修完丟給測試人員、測試人員再押待確認」：新需求／修不了在 PG 那一步就押待確認轉 PM。</li>
         <li>複測結果寫留言，不要改描述。</li>
       </ul>
     </div>
@@ -60,8 +60,8 @@
           </thead>
           <tbody>
             <tr><td>PG（模組開發負責人）</td><td>待處理、處理中（進行中／退回修改）</td><td style="color: var(--c-text-red-600);">已修正（修完沒轉人）、待確認、完成</td></tr>
-            <tr><td>測試負責人</td><td>已修正（限 <code>自行驗測</code>，等複測）</td><td style="color: var(--c-text-red-600);">待處理（PG 修完沒押已修正）、待確認、完成（複測完沒轉回 Feeble）</td></tr>
-            <tr><td>Feeble Liu（PM）</td><td>待確認、完成、已修正（限 <code>PMO驗測</code>）</td><td style="color: var(--c-text-red-600);">待處理、處理中（該押待確認沒押）</td></tr>
+            <tr><td>測試負責人</td><td>已修正（限 <code>自行驗測</code>，等複測）</td><td style="color: var(--c-text-red-600);">待處理（PG 修完沒押已修正）、待確認、完成（複測完沒轉回 PM）</td></tr>
+            <tr><td>PM</td><td>待確認、完成、已修正（限 <code>PMO驗測</code>）</td><td style="color: var(--c-text-red-600);">待處理、處理中（該押待確認沒押）</td></tr>
             <tr><td>未指派</td><td>無</td><td style="color: var(--c-text-red-600);">全部（建單沒押受託人就是漏押）</td></tr>
           </tbody>
         </table>
@@ -100,7 +100,7 @@
             <tr><td>描述</td><td>必填</td><td>照下方描述模板</td></tr>
             <tr><td>標籤</td><td>必填</td><td><code>PMO驗測</code> 或 <code>自行驗測</code> 擇一</td></tr>
             <tr><td>優先順序</td><td>必填</td><td>建單人自判：Highest 立刻修、已影響測試或功能運作；High 影響主流程；Medium 一般；Low 不影響主流程的邊角</td></tr>
-            <tr><td>受託人</td><td>必填</td><td>待處理 → 該模組 PG；待確認 → Feeble Liu。不可空白</td></tr>
+            <tr><td>受託人</td><td>必填</td><td>待處理 → 該模組 PG；待確認 → PM。不可空白</td></tr>
             <tr><td>狀態</td><td>必填</td><td>確認是問題 → 待處理；新需求或暫不修 → 待確認</td></tr>
             <tr><td>截圖／檔案（雲端連結）</td><td>選填</td><td><strong>資安規定：Jira 不放附件</strong>，不用 Jira 的附件功能、不直接附檔。截圖與測試用的檔案一律上傳雲端（SharePoint），連結貼在描述的「截圖」行。<strong>雲端圖片檔名一律改成單號</strong>，如 <code>KAN-1849.png</code>；同一張單多張圖不用自己編號，讓系統取成 <code>KAN-1849 (1)</code>、<code>KAN-1849 (2)</code>。單號建單後才有，所以先建單、再上傳改名、再把連結貼回描述</td></tr>
           </tbody>
@@ -118,7 +118,7 @@
             <tr><th style="width: 160px;">段</th><th>規定</th></tr>
           </thead>
           <tbody>
-            <tr><td>(新需求)</td><td>不管是測試人員還是 PG 發現的，只要判定是新需求，最前面一定加「(新需求)」四個字（半形括號）。同時狀態押待確認、受託人 Feeble Liu。不是新需求就沒有這段</td></tr>
+            <tr><td>(新需求)</td><td>不管是測試人員還是 PG 發現的，只要判定是新需求，最前面一定加「(新需求)」四個字（半形括號）。同時狀態押待確認、受託人 PM。不是新需求就沒有這段</td></tr>
             <tr><td>[來源YYYYMMDD]</td><td>PMO 的單寫 <code>[PMO驗測20261106/渝傑]</code>，斜線後是 PMO 測試人員姓名；資服司驗測現場測出來的寫 <code>[資服司驗測20261106]</code>；不是在資服司驗測場合發現的（內部自測、開發時發現）寫 <code>[自行驗測20261106]</code>。日期是發現當天</td></tr>
             <tr><td>[模組]</td><td>九個模組名之一</td></tr>
             <tr><td>頁面或功能</td><td>選單路徑最後一層或畫面名，有頁面代號（如 PNR023b01）可放這裡</td></tr>
@@ -194,15 +194,15 @@
           </thead>
           <tbody>
             <tr><td>任何</td><td>未指派</td><td>建單沒押受託人</td></tr>
-            <tr><td>待處理／處理中</td><td>Feeble Liu</td><td>新需求／暫不修該押待確認沒押</td></tr>
+            <tr><td>待處理／處理中</td><td>PM</td><td>新需求／暫不修該押待確認沒押</td></tr>
             <tr><td>待處理／處理中</td><td>本模組測試負責人</td><td>PG 修完沒押已修正</td></tr>
             <tr><td>待處理／處理中</td><td>不是本模組 PG</td><td>受託人派錯人</td></tr>
             <tr><td>待處理／處理中</td><td>本模組 PG 但沒標籤</td><td>沒選標籤</td></tr>
-            <tr><td>已修正</td><td>沒標籤</td><td>看不出該轉測試負責人還是 Feeble</td></tr>
-            <tr><td>已修正</td><td><code>PMO驗測</code> 但不是 Feeble</td><td>PMO 單已修正該轉回 Feeble</td></tr>
+            <tr><td>已修正</td><td>沒標籤</td><td>看不出該轉測試負責人還是 PM</td></tr>
+            <tr><td>已修正</td><td><code>PMO驗測</code> 但不是 PM</td><td>PMO 單已修正該轉回 PM</td></tr>
             <tr><td>已修正</td><td><code>自行驗測</code> 但不是本模組測試負責人</td><td>修完忘了轉測試負責人</td></tr>
-            <tr><td>待確認</td><td>不是 Feeble</td><td>待確認該掛 Feeble</td></tr>
-            <tr><td>完成</td><td>不是 Feeble</td><td>複測完沒轉回 Feeble</td></tr>
+            <tr><td>待確認</td><td>不是 PM</td><td>待確認該掛 PM</td></tr>
+            <tr><td>完成</td><td>不是 PM</td><td>複測完沒轉回 PM</td></tr>
             <tr><td>任何</td><td>標題有「(新需求)」但狀態不是待確認</td><td>新需求沒押待確認</td></tr>
           </tbody>
         </table>
@@ -216,7 +216,7 @@
       <ol style="color: var(--c-text-emerald-800); padding-left: 22px; line-height: 1.9; margin: 0;">
         <li>標籤有押而且押對：PMO 提的押 <code>PMO驗測</code>，其他一律 <code>自行驗測</code>，只能選一個。</li>
         <li>狀態押對：一般問題「待處理」；新需求或暫不修「待確認」，而且標題最前面有「(新需求)」。</li>
-        <li>受託人跟狀態對得上：待處理 → 該模組 PG；待確認 → Feeble Liu。不能空白。</li>
+        <li>受託人跟狀態對得上：待處理 → 該模組 PG；待確認 → PM。不能空白。</li>
         <li>描述的麵包屑、測試資料、現有問題、預期結果四行，每一行冒號後面都有字，沒有的寫「無」。</li>
         <li>截圖和檔案都是雲端連結貼在描述，Jira 本身沒有掛附件；雲端檔名是這張單的單號（如 KAN-1849、KAN-1849 (1)），不是手機或 PMO 給的原始檔名。</li>
       </ol>

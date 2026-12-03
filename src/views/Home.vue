@@ -36,7 +36,7 @@
             </svg>
             {{ isDownloading ? '打包中...' : '下載規範MD檔' }}
           </button>
-          <span class="text-xs sm:text-sm text-gray-500">最後編輯日期：2026-12-02</span>
+          <span class="text-xs sm:text-sm text-gray-500">最後編輯日期：2026-12-03</span>
         </div>
       </div>
     </header>
@@ -179,7 +179,7 @@ const _clearAuth = () => localStorage.removeItem(_pk)
 const handleDownload = async () => {
   isDownloading.value = true
   try {
-    await downloadAllDocs()
+    await downloadAllDocs({ includeProtected: isProtectedUnlocked.value })
   } finally {
     isDownloading.value = false
   }
@@ -195,18 +195,18 @@ const sections = [
   { id: 'section-7', title: '7. 上傳格式', component: defineAsyncComponent(() => import('@/content/UploadFormat.vue')) },
   { id: 'section-8', title: '8. 下載格式', component: defineAsyncComponent(() => import('@/content/DownloadFormat.vue')) },
   { id: 'section-9', title: '9. 下拉選單 API (待討論)', component: defineAsyncComponent(() => import('@/content/DropdownApi.vue')) },
-  { id: 'section-10', title: '10. Graph API 寄信', component: defineAsyncComponent(() => import('@/content/GraphMailSpec.vue')) },
-  { id: 'section-11', title: '11. 頁面權限', component: defineAsyncComponent(() => import('@/content/PagePermission.vue')) },
+  { id: 'section-10', title: '10. Graph API 寄信', component: defineAsyncComponent(() => import('@/content/GraphMailSpec.vue')), protected: true },
+  { id: 'section-11', title: '11. 頁面權限', component: defineAsyncComponent(() => import('@/content/PagePermission.vue')), protected: true },
   { id: 'section-12', title: '12. Fortify 掃描規則', component: defineAsyncComponent(() => import('@/content/FortifyRules.vue')) },
-  { id: 'section-13', title: '13. 權限模型與最大管理員規範', component: defineAsyncComponent(() => import('@/content/PermissionModel.vue')) },
-  { id: 'section-14', title: '14. 地端啟動與環境 DB 切換', component: defineAsyncComponent(() => import('@/content/LocalEnvironment.vue')) },
+  { id: 'section-13', title: '13. 權限模型與最大管理員規範', component: defineAsyncComponent(() => import('@/content/PermissionModel.vue')), protected: true },
+  { id: 'section-14', title: '14. 地端啟動與環境 DB 切換', component: defineAsyncComponent(() => import('@/content/LocalEnvironment.vue')), protected: true },
   { id: 'section-15', title: '15. Git 上板流程', component: defineAsyncComponent(() => import('@/content/GitWorkflow.vue')) },
-  { id: 'section-16', title: '16. 錯誤代碼與例外日誌', component: defineAsyncComponent(() => import('@/content/ErrorCodeLogging.vue')) },
+  { id: 'section-16', title: '16. 錯誤代碼與例外日誌', component: defineAsyncComponent(() => import('@/content/ErrorCodeLogging.vue')), protected: true },
   { id: 'section-17', title: '17. SIT 資料匯入不覆蓋表', component: defineAsyncComponent(() => import('@/content/NoOverwriteTables.vue')), protected: true },
-  { id: 'section-18', title: '18. Jira 問題單建單與狀態流程', component: defineAsyncComponent(() => import('@/content/JiraTicketRules.vue')) },
-  { id: 'section-19', title: '19. 異動紀錄功能代碼', component: defineAsyncComponent(() => import('@/content/AuditLogFuncCode.vue')) },
+  { id: 'section-18', title: '18. Jira 問題單建單與狀態流程', component: defineAsyncComponent(() => import('@/content/JiraTicketRules.vue')), protected: true },
+  { id: 'section-19', title: '19. 異動紀錄功能代碼', component: defineAsyncComponent(() => import('@/content/AuditLogFuncCode.vue')), protected: true },
   // ⚠️ 規則：測試環境與測試帳號永遠排在最後兩項，新增規範請插在它們上方。詳見 _dev-notes/_SECTION_ORDER_RULE.md
-  { id: 'section-20', title: '20. DBA 交付包', component: defineAsyncComponent(() => import('@/content/DbaDeliverable.vue')) },
+  { id: 'section-20', title: '20. DBA 交付包', component: defineAsyncComponent(() => import('@/content/DbaDeliverable.vue')), protected: true },
   { id: 'appendix', title: '21. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')), protected: true },
   { id: 'section-last', title: '22. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')), protected: true }
 ]
