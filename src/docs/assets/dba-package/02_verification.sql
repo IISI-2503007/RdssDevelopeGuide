@@ -8,6 +8,19 @@ SELECT 【欄位】
 FROM dbo.【表名】
 WHERE 【條件】;
 
+-- 設定檔連動段(權限包寫「已連動」時才保留,並把下面整段取消註解;其他包整段刪掉)。規則見開發規範第 11 章第 12 節。
+-- 應該看到:SETUP_CHECK 以 PASS 開頭(每一組帳號＋代碼,實際有路徑頁面的個人授權與設定檔同時有或同時沒有)。
+-- 帳號清單用 VALUES 寫,不要用 INSERT INTO 表變數(檢查工具會判成寫入)。結論段要把 SETUP_CHECK 的 FAIL 併進 CHECK_RESULT。
+-- SELECT CASE WHEN SUM(CASE WHEN X.HAS_GRANT<>X.HAS_SETUP THEN 1 ELSE 0 END)=0
+--             THEN 'PASS:設定檔與實際個人授權一致,共 '+CAST(COUNT(*) AS varchar(10))+' 組'
+--             ELSE 'FAIL:設定檔與實際個人授權不一致 '+CAST(SUM(CASE WHEN X.HAS_GRANT<>X.HAS_SETUP THEN 1 ELSE 0 END) AS varchar(10))+' 組' END AS SETUP_CHECK
+-- FROM (SELECT V.ACCOUNT,V.FUNC_CODE,
+--        CASE WHEN EXISTS (SELECT 1 FROM dbo.RDSYS_PERMISSION_USER U JOIN dbo.RDSYS_PERMISSION P ON P.SN=U.PERMISSION_SN
+--                          WHERE U.ACCOUNT=V.ACCOUNT AND P.FUNC_CODE=V.FUNC_CODE AND P.ACTION_PATH IS NOT NULL) THEN 1 ELSE 0 END AS HAS_GRANT,
+--        CASE WHEN EXISTS (SELECT 1 FROM dbo.RDSYS_PERMISSION_SETUP S
+--                          WHERE S.ACCOUNT=V.ACCOUNT AND S.FUNC_CODE=V.FUNC_CODE) THEN 1 ELSE 0 END AS HAS_SETUP
+--       FROM (VALUES ('帳號1','功能代碼1'),('帳號2','功能代碼2')) V(ACCOUNT,FUNC_CODE)) X;
+
 -- 結論
 SELECT CASE
  WHEN EXISTS (SELECT 1 FROM dbo.【表名】 WHERE 【代表沒改到的條件】)

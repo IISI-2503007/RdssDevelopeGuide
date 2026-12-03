@@ -77,18 +77,23 @@
         </table>
       </div>
 
-      <p style="margin-top: 24px; margin-bottom: 8px; font-weight: 600;">RDSYS_PERMISSION_SETUP（帳號功能代碼設定表）</p>
-      <p style="margin-bottom: 10px; color: var(--c-text-slate-600); font-size: 0.9rem;">Entity：<code>moi.rdss.platform.entity.RdsysPermissionSetup</code>　記錄特定帳號被指派的 FUNC_CODE，用於個人化頁面權限設定。</p>
+      <p style="margin-top: 24px; margin-bottom: 8px; font-weight: 600;">RDSYS_PERMISSION_SETUP（個人權限設定檔）</p>
+      <p style="margin-bottom: 10px; color: var(--c-text-slate-600); font-size: 0.9rem;">Entity：<code>moi.rdss.platform.entity.RdsysPermissionSetup</code>　後台「系統管理 &gt; 帳號管理 &gt; 帳號功能權限設定」的勾選資料，使用者也稱「功能權限表」。只記個人授權，不記角色授權、功能角色、起訖時間。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>欄位</th><th>說明</th></tr></thead>
           <tbody>
-            <tr><td><code>ACCOUNT</code></td><td>帳號</td></tr>
-            <tr><td><code>FUNC_CODE</code></td><td>功能代碼</td></tr>
-            <tr><td><code>ACTION_PATH</code></td><td>功能路徑</td></tr>
-            <tr><td><code>NAME_TEXT</code></td><td>功能名稱</td></tr>
+            <tr><td><code>ACCOUNT</code></td><td>帳號（主鍵之一）</td></tr>
+            <tr><td><code>FUNC_CODE</code></td><td>功能代碼（主鍵之一）。靠它對回 <code>RDSYS_PERMISSION</code>，所以功能代碼必須唯一</td></tr>
+            <tr><td><code>ACTION_PATH</code></td><td>功能路徑，<code>RDSYS_PERMISSION</code> 同代碼那一筆的複本。只用在下載檔與「系統權限資料重設」的差異比對</td></tr>
+            <tr><td><code>NAME_TEXT</code></td><td>功能名稱，用途同上</td></tr>
           </tbody>
         </table>
+      </div>
+      <div class="callout" style="margin-top: 12px; background: var(--c-bg-amber-50); border-color: var(--c-border-amber-300);">
+        <p style="color: var(--c-text-amber-800); margin: 0;">
+          <strong>⚠️ 注意：</strong>畫面「儲存」與「系統權限資料重設」都會依這張表重建 <code>RDSYS_PERMISSION_USER</code> 的個人授權。改個人授權、功能代碼、頁面名稱或路徑時，要依下方「個人權限設定檔連動」一起改這張表。
+        </p>
       </div>
     </div>
 
@@ -389,7 +394,8 @@ if (accountDetails.isRdssOffice()) {
           <thead><tr><th>需求</th><th>應調整的位置</th></tr></thead>
           <tbody>
             <tr><td>讓某個角色看不到某頁面</td><td>刪除 RDSYS_PERMISSION_USER 中該角色的對應資料</td></tr>
-            <tr><td>讓某個特定帳號才能看到</td><td>在 RDSYS_PERMISSION_USER 中加入指定 ACCOUNT（非 <code>'NULL'</code>）</td></tr>
+            <tr><td>讓某個特定帳號才能看到</td><td>在 RDSYS_PERMISSION_USER 中加入指定 ACCOUNT（非 <code>'NULL'</code>），並在 RDSYS_PERMISSION_SETUP 加同帳號、同 FUNC_CODE 一筆（見下方「個人權限設定檔連動」）</td></tr>
+            <tr><td>收回某個帳號的個人授權</td><td>刪除 RDSYS_PERMISSION_USER 中該帳號的對應資料，並刪 RDSYS_PERMISSION_SETUP 同帳號、同 FUNC_CODE 那一筆</td></tr>
             <tr><td>讓所有角色都看不到（暫停功能）</td><td>將 RDSYS_PERMISSION.VISIBILITY 設為 0</td></tr>
             <tr><td>恢復頁面可見</td><td>將 RDSYS_PERMISSION.VISIBILITY 設為 1，並確認 RDSYS_PERMISSION_USER 有對應資料</td></tr>
           </tbody>
@@ -402,6 +408,78 @@ if (accountDetails.isRdssOffice()) {
       </div>
     </div>
 
+    <!-- 個人權限設定檔連動 -->
+    <div style="margin-bottom: 32px;">
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">個人權限設定檔連動（RDSYS_PERMISSION_SETUP）</h3>
+      <p style="margin-bottom: 12px; color: var(--c-text-slate-600); font-size: 0.9rem;">2026-12-03 定。交付包檢查工具 <code>dba_package.py check</code> 會擋沒寫「設定檔連動」段的權限包。</p>
+      <div class="callout" style="margin-bottom: 16px; background: var(--c-bg-red-50); border-color: var(--c-border-red-400);">
+        <p style="color: var(--c-text-red-800); margin: 0;">
+          <strong>🔴 設定檔整理完成前：</strong>任何環境都不按「系統權限資料重設」的「確定重設」，也不在「帳號功能權限設定」編輯畫面按「儲存」。兩顆按鈕都沒有確認視窗，一按就依設定檔重建個人授權。
+        </p>
+      </div>
+
+      <p style="margin-bottom: 8px; font-weight: 600;">為什麼要連動</p>
+      <ul style="margin: 0 0 12px; padding-left: 20px; line-height: 1.8;">
+        <li>編輯畫面按「儲存」：先刪該帳號的設定檔與全部個人授權，再依畫面勾選重寫設定檔、依設定檔寫回個人授權並補上層選單（<code>Adm011b04Service.updateRoleAndPermission</code>）。</li>
+        <li>「系統權限資料重設」按「確定重設」：對設定檔有資料的帳號，刪個人授權後依設定檔重建（<code>Adm011b04Service.resetPermissions</code>）。</li>
+        <li>編輯畫面的勾選從設定檔帶出（<code>getToEditAccount</code>），不是從實際授權帶。</li>
+      </ul>
+      <p style="margin-bottom: 16px;">所以只改 <code>RDSYS_PERMISSION_USER</code>、沒改設定檔，下一次儲存或重設就會被洗掉；設定檔留著已收回的代碼，下一次儲存或重設就會把頁面加回去。</p>
+
+      <p style="margin-bottom: 8px; font-weight: 600;">三層定位</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th>層</th><th>表</th><th>管什麼</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>RDSYS_PERMISSION</code></td><td>選單與頁面</td></tr>
+            <tr><td>2</td><td><code>RDSYS_PERMISSION_USER</code>、<code>RDSYS_USER_TO_RXLE</code></td><td>誰看得到（實際生效）</td></tr>
+            <tr><td>3</td><td><code>RDSYS_PERMISSION_SETUP</code></td><td>個人授權的鏡像，必須與第 2 層的個人授權一致</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-bottom: 8px; font-weight: 600;">哪些異動要連動（「有路徑的頁面」指 <code>ACTION_PATH</code> 有值的那一筆）</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th>異動</th><th>設定檔要做什麼</th></tr></thead>
+          <tbody>
+            <tr><td>新增個人授權（有路徑的頁面）</td><td>同一包、同一交易新增同帳號、同代碼一筆</td></tr>
+            <tr><td>刪除個人授權（有路徑的頁面），含用刪個人授權的方式關閉頁面</td><td>同一包、同一交易刪除同帳號、同代碼那一筆</td></tr>
+            <tr><td>換 <code>FUNC_CODE</code></td><td>持有舊代碼的帳號逐筆對實際授權，決定補新代碼或不補，不整批換</td></tr>
+            <tr><td>改 <code>NAME_TEXT</code>、<code>ACTION_PATH</code></td><td>同步設定檔同代碼列中有值的名稱、路徑欄</td></tr>
+            <tr><td>只動角色授權（<code>ACCOUNT = 'NULL'</code>）</td><td>不用</td></tr>
+            <tr><td>只動上層選單的個人授權</td><td>不用。儲存與重設會自動補上層</td></tr>
+            <tr><td>只改 <code>VISIBILITY</code>、排序、上層</td><td>不用</td></tr>
+            <tr><td>只動功能角色（<code>RDSYS_USER_TO_RXLE</code>）</td><td>不用。但刪功能角色時，<code>REL_UNIT</code> 是 <code>''</code> 與 <code>'NULL'</code> 的列都要刪（畫面儲存只刪 <code>''</code>）</td></tr>
+            <tr><td>審查委員（類型 12）等帶起訖時間的個人授權</td><td>絕對不寫進設定檔。重建時不帶起訖時間，寫進去就會變成永久授權</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-bottom: 8px; font-weight: 600;">寫法規則</p>
+      <ol style="margin: 0 0 12px; padding-left: 20px; line-height: 1.8;">
+        <li>授權異動與設定檔連動放在同一支 <code>01_forward_*.sql</code>、同一個交易。</li>
+        <li>新增設定檔列的 <code>ACTION_PATH</code>、<code>NAME_TEXT</code>：
+          <ul style="padding-left: 20px;">
+            <li>原則上從 <code>RDSYS_PERMISSION</code> 同代碼那一筆帶入。</li>
+            <li>該帳號既有設定列的這兩欄全部是 NULL 時，新列也先留 NULL，等存量對齊那一包一起補，避免同一個帳號出現一筆有值、其餘全空。</li>
+            <li>該帳號既有設定列有值也有 NULL（混填）時，停下來列給負責人決定。</li>
+          </ul>
+        </li>
+        <li>帳號第一次寫入設定檔時，要把它現有全部「有路徑的頁面」個人授權一起寫進去，不只寫這次那一筆；帳號有帶起訖時間的個人授權時，不寫設定檔，在執行單說明原因。</li>
+        <li>換 <code>FUNC_CODE</code> 前，先確認新代碼在 <code>RDSYS_PERMISSION</code> 沒有其他列在用。</li>
+        <li><code>02_verification.sql</code> 要有一段「本包動到的帳號與代碼，設定檔與實際個人授權一致」，不一致回 <code>FAIL</code>。帳號清單用 <code>VALUES</code> 寫，不用 <code>INSERT INTO</code> 表變數（檢查工具會判成寫入）。</li>
+        <li>執行單要有「設定檔連動（權限包必填）」一段，二選一：
+          <ul style="padding-left: 20px;">
+            <li><code>已連動：</code>哪些帳號、哪些代碼、新增或刪除幾筆。</li>
+            <li><code>免連動：</code>理由只能是：只動角色授權／只動上層選單／只改顯示或排序／只動功能角色／審查委員程式管理授權／設定檔無此代碼（附查詢筆數 0）／設定檔名稱路徑欄為空（只改名稱或路徑時，設定檔同代碼列這兩欄全是 NULL）。</li>
+          </ul>
+        </li>
+        <li>異動前、異動後各跑一次 <code>permission-control\tools\setup_consistency_check.sql</code>，結果存 <code>audits\&lt;YYYYMMDD&gt;\</code>。異動後的落差不能比異動前多。</li>
+        <li>權限表的寫入一律跑交付包的 forward（先 <code>@Apply=0</code>），不用 MCP 直接下 INSERT／UPDATE／DELETE。</li>
+      </ol>
+    </div>
+
     <!-- 常見錯誤 -->
     <div style="margin-bottom: 32px;">
       <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">常見錯誤排查</h3>
@@ -412,7 +490,7 @@ if (accountDetails.isRdssOffice()) {
             <tr>
               <td>DB 設定正確但仍 403</td>
               <td>Controller <code>@RequestMapping</code> 路徑未對應 FUNC_CODE</td>
-              <td>normalization 比對的是請求 URI，Controller 路徑必須使 <code>normalization(URI).startsWith(funcCode前6碼)</code> 成立。ACTION_PATH 依慣例填 FUNC_CODE 值是為了確保選單連結路徑一致，兩者需同步維護</td>
+              <td>normalization 比對的是請求 URI，Controller 路徑必須使 <code>normalization(URI).startsWith(funcCode前6碼)</code> 成立。ACTION_PATH 管的是前端頁面能不能開（見「前端權限與頁面路由對應機制」），兩者各自維護</td>
             </tr>
             <tr>
               <td>DB 設定正確但仍 403</td>
@@ -434,6 +512,11 @@ if (accountDetails.isRdssOffice()) {
               <td>VISIBILITY 或 RDSYS_PERMISSION_USER 未設定</td>
               <td>確認 VISIBILITY = 1 且 RDSYS_PERMISSION_USER 有該角色資料</td>
             </tr>
+            <tr>
+              <td>SQL 給的個人授權過一陣子不見了，或已收回的頁面又出現</td>
+              <td>有人在「帳號功能權限設定」按了儲存或確定重設，系統依 RDSYS_PERMISSION_SETUP 重建了個人授權</td>
+              <td>依「個人權限設定檔連動」把設定檔與實際授權對齊；以後改個人授權一律同包連動設定檔</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -454,6 +537,8 @@ WHERE PERMISSION_SN = (SELECT SN FROM RDSYS_PERMISSION WHERE FUNC_CODE = 'QSP042
         <li>點擊頁面確認不再 403</li>
         <li>以無授權角色嘗試存取，確認是否回傳 403</li>
         <li>若有新增<strong>全新 FUNC_CODE 前綴</strong>的 API endpoint，需重啟服務才能清除後端快取</li>
+        <li>若動到個人授權、FUNC_CODE、頁面名稱或路徑：<code>02_verification.sql</code> 的設定檔一致性段回 <code>PASS</code>；<code>setup_consistency_check.sql</code> 異動後的落差不比異動前多</li>
+        <li>若動到個人授權：打開受影響帳號的「帳號功能權限設定」編輯畫面，勾選要與實際授權一致。只看，不按儲存，也不按「確定重設」</li>
       </ul>
     </div>
 

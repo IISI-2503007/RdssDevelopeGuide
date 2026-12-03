@@ -156,6 +156,13 @@ END CATCH;</code></pre>
         <li><code>RDSYS_CONFIG</code> 只改指定 <code>S_CODE</code> 的 <code>CONTENT</code>，不整表覆蓋。</li>
         <li><code>RDSYS_PERMISSION_USER.ACCOUNT = 'NULL'</code> 是字串，不是 SQL 的 NULL。</li>
         <li>權限表的 SN 不寫死：新增取 <code>MAX+1</code>，父節點用 <code>FUNC_CODE</code> 查。</li>
+        <li>動到下列任一項，同一支 forward、同一個交易要連動 <code>RDSYS_PERMISSION_SETUP</code>（個人權限設定檔），規則見「頁面權限」章「個人權限設定檔連動」：
+          <ul style="padding-left: 20px;">
+            <li>新增或刪除個人授權（<code>RDSYS_PERMISSION_USER.ACCOUNT</code> 不是字串 <code>'NULL'</code>）</li>
+            <li>改 <code>RDSYS_PERMISSION.FUNC_CODE</code></li>
+            <li>改 <code>RDSYS_PERMISSION.NAME_TEXT</code> 或 <code>ACTION_PATH</code></li>
+          </ul>
+        </li>
       </ul>
 
       <h4 style="font-size: 1.05rem; margin-bottom: 10px;"><code>02_verification.sql</code></h4>
@@ -342,6 +349,7 @@ const sheetSections = [
   { name: '執行順序', content: '「第 1 步、第 2 步…」，每一步寫開哪個檔、改哪一行、應該看到什麼' },
   { name: '出現錯誤時', content: '表：訊息／意思／處理' },
   { name: '還原', content: '什麼情況才還原、怎麼做' },
+  { name: '設定檔連動（權限包必填）', content: '動到 RDSYS_PERMISSION* 的包才有這段，二選一：「已連動：」哪些帳號、哪些代碼、新增或刪除幾筆；「免連動：」頁面權限章列的理由之一' },
   { name: '備註', content: '副作用、與其他包的關係' }
 ]
 
@@ -365,6 +373,7 @@ const checklist = [
   '執行單寫了結果與錯誤回覆在同一則訊息',
   '沒有密碼、金鑰、個資、簡體字',
   '一包只有一個來源的異動',
+  '權限包有「設定檔連動」段；寫「已連動」的，forward 有寫 RDSYS_PERMISSION_SETUP，verification 有設定檔一致性段',
   'SHA256SUMS.txt 與檔案相符'
 ]
 

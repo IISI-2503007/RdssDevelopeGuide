@@ -120,6 +120,10 @@ TODO_LIST               RDSYS_CODE              RDSYS_FILE_MANAGEMENT
 - `RDSYS_CONFIG` 只改指定 `S_CODE` 的 `CONTENT`，不整表覆蓋。
 - `RDSYS_PERMISSION_USER.ACCOUNT = 'NULL'` 是字串，不是 SQL 的 NULL。
 - 權限表的 SN 不寫死：新增取 `MAX+1`，父節點用 `FUNC_CODE` 查。
+- 動到下列任一項，同一支 forward、同一個交易要連動 `RDSYS_PERMISSION_SETUP`（個人權限設定檔），規則見第 11 章第 12 節：
+  - 新增或刪除個人授權（`RDSYS_PERMISSION_USER.ACCOUNT` 不是字串 `'NULL'`）
+  - 改 `RDSYS_PERMISSION.FUNC_CODE`
+  - 改 `RDSYS_PERMISSION.NAME_TEXT` 或 `ACTION_PATH`
 
 ### `02_verification.sql`
 
@@ -150,6 +154,7 @@ DBA 不需要懂程式，照著做就能完成。固定這幾段：
 | 執行順序 | 「第 1 步、第 2 步…」，每一步寫開哪個檔、改哪一行、應該看到什麼 |
 | 出現錯誤時 | 表：訊息／意思／處理 |
 | 還原 | 什麼情況才還原、怎麼做 |
+| 設定檔連動（權限包必填） | 動到 `RDSYS_PERMISSION*` 的包才有這段，二選一：`已連動：`哪些帳號、哪些代碼、新增或刪除幾筆；`免連動：`第 11 章第 12 節列的理由之一 |
 | 備註 | 副作用、與其他包的關係 |
 
 環境表規則：
@@ -213,6 +218,7 @@ SELECT DB_NAME() AS DATABASE_NAME, SERVERPROPERTY('ServerName') AS SERVER_NAME;
 - [ ] 執行單寫了結果與錯誤回覆在同一則訊息
 - [ ] 沒有密碼、金鑰、個資、簡體字
 - [ ] 一包只有一個來源的異動
+- [ ] 權限包有「設定檔連動」段；寫「已連動」的，forward 有寫 `RDSYS_PERMISSION_SETUP`，verification 有設定檔一致性段
 - [ ] `SHA256SUMS.txt` 與檔案相符
 
 有裝 skill 的話，`python -X utf8 tools\dba_package.py check <資料夾>` 會檢查上面能自動判斷的項目。
