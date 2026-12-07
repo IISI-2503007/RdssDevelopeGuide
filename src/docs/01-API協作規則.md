@@ -99,6 +99,59 @@ mutationCache: new MutationCache({
 
 > ⚠️ **重要：** 所有 API response 都必須包含 `message` 和 `success` 參數，否則前端無法正確判斷操作結果並給予使用者回饋。
 
+### 訊息很多時改用「大量訊息彈窗」(2026-12-07 定)
+
+共用提示有兩種,由 PG 依訊息多寡自己選:
+
+| 情況 | 用哪個 | 檔案 |
+|---|---|---|
+| 一兩句話、簡短結果 | 原本的 toast:`success()`／`failure()`／`info()` | `src/utils/toast.js` |
+| 訊息很多,要分段、逐筆列給使用者看(例:批次作業哪幾筆沒處理、匯入哪幾列有錯) | 大量訊息彈窗 `openMessageDialog()` | `src/utils/messageDialog.js`、`src/components/AppMessageDialog.vue` |
+
+判斷不靠字數自動切換;下列任一成立就用大量訊息彈窗:
+
+1. 訊息超過三四句。
+2. 訊息裡有「哪幾筆」的清單。
+3. 使用者看完要知道「有沒有影響、誰來處理」,需要補說明。
+
+不要自己另做 dialog。標題列樣式與 `useAppDialog` 共用同一份。
+
+```javascript
+import { openMessageDialog, splitMessage } from '@/utils/messageDialog'
+
+// 不分組:把後端用「；」或換行串成一句的訊息拆成一筆一行
+openMessageDialog({
+  type: 'error', // success／info／warning／error,圖示與顏色比照 toast
+  title: '匯入失敗',
+  summary: ['共 3 筆資料沒有匯入', '請修正後重新上傳'], // 第一行是結論,其餘是補充
+  items: splitMessage(message),
+})
+
+// 分組:每組有小標題(筆數自動算)、可附說明
+openMessageDialog({
+  type: 'success',
+  title: '系統權限資料重設結果',
+  summary: ['功能權限設定完畢', '另有 15 筆舊的設定資料沒有套用,不影響任何人目前的權限。'],
+  groups: [
+    {
+      title: '設定資料裡還留著已經不存在的帳號',
+      description: ['這些帳號在系統裡已經查不到。不影響現有使用者。', '處理方式:請資訊人員清除。'],
+      items: ['帳號 1104000', '帳號 1104425'],
+    },
+  ],
+})
+```
+
+寫給使用者看,不是寫給 PG 看:
+
+- 第一行先講結論(成功了沒)。
+- 接著講要不要緊(有沒有影響到使用者)。
+- 每一組寫清楚三件事:這是什麼情況、有沒有影響、誰來處理、怎麼處理。
+- 清單只列使用者認得的東西(帳號、單位、第幾列),不要整句重複。
+- 分組由頁面自己決定;共用元件不會自動分組。認不得的訊息要原樣列出,不能丟掉。
+
+API 是「下載檔案同時帶訊息」(訊息放在回應標頭 `X-Sign-Message`)時,預設會變成常駐的綠色 toast。要改用大量訊息彈窗,照 `src/api/adm/adm011b04.js` 的 `useResetPermissions`:請求加 `deferDownload: true`、mutation 加 `meta: { includeGlobalSuccess: false }`,畫面在 `onSuccess` 自己 `saveAs(blob, filename)` 再開彈窗(範例 `src/private/admin/setupPermission/components/ResetView.vue`)。只有 `responseType: 'arraybuffer'` 支援這個做法。
+
 ---
 
 ## 💬 Message 格式規範
