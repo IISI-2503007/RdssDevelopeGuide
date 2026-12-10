@@ -64,6 +64,13 @@ MAIL_ATTACHMENTLIST     MAIL_INFO               MAIL_TEMPLATE
 TODO_LIST               RDSYS_CODE              RDSYS_FILE_MANAGEMENT
 ```
 
+`RDSYS_USER_TO_RXLE` 拆成兩種處理（2026-12-10 裁定）：
+
+| 表內的資料 | 角色代碼 | 分類 |
+|---|---|---|
+| 功能角色 | 下列六種以外 | B. 要固化 |
+| 業務身分 | 4、5、8、9、24、25 | D. 每次倒完資料後重跑：DBA 匯入同一天的舊系統 `NCA_USER_TO_ROLE` 後執行 `PERM-20261210-011` 整批重載。PG 不另外做交付包改這六種 |
+
 分不清時不要猜：先對上面的清單，再查 `INFORMATION_SCHEMA.COLUMNS` 確認表名。
 
 ---

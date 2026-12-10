@@ -54,6 +54,11 @@
       <p style="margin-bottom: 12px; line-height: 2;">
         <code v-for="t in protectedTables" :key="t" style="background: var(--c-bg-gray-100); padding: 2px 6px; border-radius: 4px; margin-right: 6px; display: inline-block;">{{ t }}</code>
       </p>
+      <p style="margin-bottom: 8px;"><code>RDSYS_USER_TO_RXLE</code> 拆成兩種處理（2026-12-10 裁定）：</p>
+      <ul style="margin: 0 0 12px; padding-left: 20px; line-height: 1.8;">
+        <li><strong>功能角色</strong>（下列六種以外的角色代碼）：B. 要固化。</li>
+        <li><strong>業務身分</strong>（角色代碼 4、5、8、9、24、25）：D. 每次倒完資料後重跑。DBA 匯入同一天的舊系統 <code>NCA_USER_TO_ROLE</code> 後執行 <code>PERM-20261210-011</code> 整批重載；PG 不另外做交付包改這六種。</li>
+      </ul>
       <article class="card" style="background: var(--c-bg-amber-100); border-color: var(--c-border-amber-400);">
         <p style="margin: 0; color: var(--c-text-amber-800);"><strong>📌 分不清時不要猜：</strong>先對上面的清單，再查 <code>INFORMATION_SCHEMA.COLUMNS</code> 確認表名。</p>
       </article>

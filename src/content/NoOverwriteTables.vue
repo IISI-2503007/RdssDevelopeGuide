@@ -37,6 +37,15 @@
         </table>
       </div>
       <p class="muted" style="margin-top: 12px; font-size: 0.9rem;">用途欄是目前的概括認知，尚未逐表完成資料字典或程式相依性盤點。</p>
+      <article class="card" style="margin-top: 12px; background: var(--c-bg-amber-100); border-color: var(--c-border-amber-400);">
+        <p style="margin: 0 0 8px; color: var(--c-text-amber-800);"><strong>📌 <code>RDSYS_USER_TO_RXLE</code> 拆成兩種處理（2026-12-10 裁定）</strong></p>
+        <ul style="margin: 0; padding-left: 20px; line-height: 1.8; color: var(--c-text-amber-800);">
+          <li><strong>功能角色</strong>（畫面上勾選的角色）：照舊固化，用板橋 SIT 的版本回填。</li>
+          <li><strong>業務身分</strong>，固定六種：用人單位 4、用人單位分支部門 5、產業訓儲替代役用人單位 8、研發替代役用人單位 9、受訓前役男 24、轉調役男 25。這六種跟著倒資料走：DBA 每次倒完資料、18 張表回填完之後，匯入同一天的舊系統 <code>NCA_USER_TO_ROLE</code>，執行 <code>PERM-20261210-011</code> 整批重載。</li>
+          <li>原因：業務身分每個日期都不同，整張用板橋 SIT 的版本回填會讓各環境的身分停在同一天，報表少列單位（KAN-2215）。</li>
+          <li>正式上線搬資料當天，業務身分用搬移當天的舊系統角色表重載一次。</li>
+        </ul>
+      </article>
     </div>
 
     <!-- PG 怎麼用 -->
@@ -246,7 +255,7 @@ const tables = [
   { name: 'RDSYS_PERMISSION', purpose: '權限定義（選單節點）' },
   { name: 'RDSYS_PERMISSION_USER', purpose: '使用者權限（角色預設與個人授權）' },
   { name: 'RDSYS_PERMISSION_SETUP', purpose: '權限設定' },
-  { name: 'RDSYS_USER_TO_RXLE', purpose: '使用者角色對應' },
+  { name: 'RDSYS_USER_TO_RXLE', purpose: '使用者角色對應。只有功能角色固化；六種業務身分（角色代碼 4、5、8、9、24、25）每次倒完資料後依同一天的舊系統角色表重載（2026-12-10 起）' },
   { name: 'RDSYS_CAROUSEL', purpose: '首頁輪播' },
   { name: 'RDSYS_CAROUSEL_TEXT', purpose: '首頁輪播文字' },
   { name: 'CODE_UNIT_PROD', purpose: '單位代碼（產業別）' },
