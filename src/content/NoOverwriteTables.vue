@@ -46,6 +46,14 @@
           <li>正式上線搬資料當天，業務身分用搬移當天的舊系統角色表重載一次。</li>
         </ul>
       </article>
+      <article class="card" style="margin-top: 12px; background: var(--c-bg-amber-100); border-color: var(--c-border-amber-400);">
+        <p style="margin: 0 0 8px; color: var(--c-text-amber-800);"><strong>📌 資服司用「整個資料庫備份還原」換資料時，還原後不再清空這 18 張表（2026-12-11 起）</strong></p>
+        <ul style="margin: 0; padding-left: 20px; line-height: 1.8; color: var(--c-text-amber-800);">
+          <li>板橋交出去的備份裡，這 18 張表已經是板橋 SIT 的版本，業務身分也已重載。還原後直接使用。</li>
+          <li>還原後不執行「先清空固化18張表.sql」、不回填任何表、系統設定不整張換掉。2026-12-11 資服司 UAT 還原後清空並用舊表回填，造成帳號登入查不到權限。</li>
+          <li>只限這一種給資料的方式。完整步驟、驗收查詢與回報格式見「測試環境」頁的「資服司換資料流程與檢核表」，十一個步驟缺一不可。</li>
+        </ul>
+      </article>
     </div>
 
     <!-- PG 怎麼用 -->

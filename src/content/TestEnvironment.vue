@@ -89,6 +89,79 @@
       </ul>
     </div>
 
+    <div style="margin-bottom: 32px;">
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">資服司換資料流程與檢核表（2026-12-11 起）</h3>
+      <article class="card" style="margin-bottom: 16px; background: var(--c-bg-amber-100); border-color: var(--c-border-amber-400);">
+        <p style="margin: 0 0 8px; color: var(--c-text-amber-800);"><strong>📌 適用範圍：只適用「板橋做好的日期副本，整個資料庫備份後交給 SE 還原」這一種給資料的方式。</strong></p>
+        <p style="margin: 0; color: var(--c-text-amber-800);">改用別的方式時（例如在資服司自己倒資料、只搬部分資料表、用檔案匯出匯入），這份流程不適用，要另外訂，不可以直接套用。</p>
+      </article>
+      <p style="margin-bottom: 12px;"><strong>十一個步驟缺一不可。</strong>任何一步沒有完成或沒有回報，就不算換好，不通知測試人員開始測。</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th style="width: 48px;">步驟</th><th style="width: 90px;">誰做</th><th>做什麼</th><th>怎麼確認做完</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>DBA</td><td>在板橋倒好這個日期的資料</td><td>說得出資料日期與資料庫名稱</td></tr>
+            <tr><td>2</td><td>DBA</td><td>18 張不覆蓋表用板橋 SIT 的版本回填</td><td>驗收查詢第 02～19 項有筆數</td></tr>
+            <tr><td>3</td><td>DBA</td><td>匯入舊系統同一天的角色表，執行 <code>PERM-20261210-011</code> 重載業務身分</td><td>該包的驗證結果是 PASS</td></tr>
+            <tr><td>4</td><td>DBA</td><td>在板橋這份資料上跑「驗收查詢」，把結果存下來</td><td>有一份 29 項的結果</td></tr>
+            <tr><td>5</td><td>DBA</td><td><strong>第 1～4 步都做完之後</strong>才備份，交給 SE。同時給三樣：資料日期、備份時間、第 4 步的結果</td><td>備份時間晚於第 3 步完成時間</td></tr>
+            <tr><td>6</td><td>SE</td><td>在資服司還原這份備份</td><td>資料庫可以連線</td></tr>
+            <tr><td>7</td><td>SE</td><td><strong>不執行「先清空固化18張表.sql」，不回填任何表，系統設定不整張換掉</strong></td><td>驗收查詢結果與 DBA 的相同，就代表沒有動過</td></tr>
+            <tr><td>8</td><td>SE</td><td>重啟後端</td><td>後端啟動時間晚於還原時間</td></tr>
+            <tr><td>9</td><td>SE</td><td>在資服司跑同一支「驗收查詢」</td><td><strong>29 項與 DBA 第 4 步的結果逐項相同</strong>（第 01 項資料庫名稱除外）</td></tr>
+            <tr><td>10</td><td>SE</td><td>用一個管理帳號、一個單位帳號登入</td><td>兩個都進得去，選單有出來</td></tr>
+            <tr><td>11</td><td>SE 回報，負責人或 SA 確認</td><td>用下面的回報格式貼在群組。負責人或 SA 看過齊全，才通知測試人員</td><td>回報的六項都有填</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-bottom: 8px;"><strong>回報格式</strong>（第 11 步，每換一次資料貼一次）：</p>
+      <pre v-pre style="margin: 0 0 16px;"><code>環境:資服司 UAT
+資料日期:
+備份時間(DBA 提供):
+還原完成時間:
+驗收查詢:29 項與 DBA 的結果相同／第 __ 項不同
+登入確認:管理帳號 可／不可;單位帳號 可／不可</code></pre>
+      <p style="margin-bottom: 8px;"><strong>驗收查詢</strong>（唯讀。DBA 在板橋跑一次、SE 在資服司跑一次，兩邊的結果要一樣）：</p>
+      <pre v-pre style="margin: 0 0 16px; max-height: 420px; overflow: auto;"><code>SELECT N'01 資料庫名稱' AS 項目, CONVERT(nvarchar(100), DB_NAME()) AS 值
+UNION ALL SELECT N'02 頁面清單筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_PERMISSION
+UNION ALL SELECT N'03 授權:整類規則筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_PERMISSION_USER WHERE ACCOUNT='NULL'
+UNION ALL SELECT N'04 授權:個人授權筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_PERMISSION_USER WHERE ACCOUNT!='NULL'
+UNION ALL SELECT N'05 授權:帳號欄是空值的筆數(要是 0)', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_PERMISSION_USER WHERE ACCOUNT IS NULL
+UNION ALL SELECT N'06 授權指不到頁面的筆數(要是 0)', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_PERMISSION_USER PU WHERE NOT EXISTS (SELECT 1 FROM dbo.RDSYS_PERMISSION P WHERE P.SN=PU.PERMISSION_SN)
+UNION ALL SELECT N'07 勾選簿筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_PERMISSION_SETUP
+UNION ALL SELECT N'08 角色表:功能角色筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_USER_TO_RXLE WHERE ACC_TYPE NOT IN (4,5,8,9,24,25)
+UNION ALL SELECT N'09 角色表:業務身分筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_USER_TO_RXLE WHERE ACC_TYPE IN (4,5,8,9,24,25)
+UNION ALL SELECT N'10 帳號筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.ACCOUNT
+UNION ALL SELECT N'11 系統設定筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_CONFIG
+UNION ALL SELECT N'12 系統代碼筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_CODE
+UNION ALL SELECT N'13 信件範本筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.MAIL_TEMPLATE
+UNION ALL SELECT N'14 排程定義筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.JOB_QUARTZ
+UNION ALL SELECT N'15 輪播筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_CAROUSEL
+UNION ALL SELECT N'16 輪播文字筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_CAROUSEL_TEXT
+UNION ALL SELECT N'17 檔案管理筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_FILE_MANAGEMENT
+UNION ALL SELECT N'18 待辦事項筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.TODO_LIST
+UNION ALL SELECT N'19 單位對照表四張合計筆數', CONVERT(nvarchar(100), (SELECT COUNT(*) FROM dbo.CODE_UNIT_PROD)+(SELECT COUNT(*) FROM dbo.CODE_UNIT_RANGE1)+(SELECT COUNT(*) FROM dbo.CODE_UNIT_RANGE2)+(SELECT COUNT(*) FROM dbo.CODE_UNIT_COM))
+UNION ALL SELECT N'20 信件筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.MAIL_INFO
+UNION ALL SELECT N'21 待寄信件筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.MAIL_INFO WHERE STATUS='N'
+UNION ALL SELECT N'22 目前員額申請年度', CONVERT(nvarchar(100), (SELECT CONTENT FROM dbo.RDSYS_CONFIG WHERE S_CODE='PA_YY'))
+UNION ALL SELECT N'23 目前甄選作業年度', CONVERT(nvarchar(100), (SELECT CONTENT FROM dbo.RDSYS_CONFIG WHERE S_CODE='SE_YY'))
+UNION ALL SELECT N'24 目前成效回報作業年度', CONVERT(nvarchar(100), (SELECT CONTENT FROM dbo.RDSYS_CONFIG WHERE S_CODE='REM_YY'))
+UNION ALL SELECT N'25 目前管考計算研發成果年度', CONVERT(nvarchar(100), (SELECT CONTENT FROM dbo.RDSYS_CONFIG WHERE S_CODE='AEP_YY'))
+UNION ALL SELECT N'26 目前受訓作業年度', CONVERT(nvarchar(100), (SELECT CONTENT FROM dbo.RDSYS_CONFIG WHERE S_CODE='TR_YY'))
+UNION ALL SELECT N'27 寄信排程開關', CONVERT(nvarchar(100), (SELECT CONTENT FROM dbo.RDSYS_CONFIG WHERE S_CODE='SCHEDULE_JOB_MAIL_ENABLED'))
+UNION ALL SELECT N'28 允許執行排程的主機', CONVERT(nvarchar(100), (SELECT CONTENT FROM dbo.RDSYS_CONFIG WHERE S_CODE='SCHEDULE_RUN_HOST'))
+UNION ALL SELECT N'29 狀態正常卻查不到任何權限的管理類帳號數(要是 0)', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.ACCOUNT A WHERE A.STATUS='1' AND A.ACC_TYPE IN (2,3,17,21,23) AND NOT EXISTS (SELECT 1 FROM dbo.RDSYS_PERMISSION_USER PU WHERE PU.ACCOUNT=A.ACCOUNT) AND NOT EXISTS (SELECT 1 FROM dbo.RDSYS_PERMISSION_USER PU WHERE PU.ACCOUNT='NULL' AND (PU.USER_TYPE=A.ACC_TYPE OR PU.USER_TYPE IN (-1,-2)))
+ORDER BY 1;</code></pre>
+      <ul style="padding-left: 20px; line-height: 1.9;">
+        <li><strong>為什麼不能再清空。</strong>整個資料庫還原會把 18 張不覆蓋表一起換掉，以前才要在還原後清空、再用板橋 SIT 的版本回填。現在板橋交出去的備份裡，18 張表已經是回填好的版本，業務身分也已經重載；還原後再清空、用資服司手上較舊的表回填，權限資料就會變回舊的。</li>
+        <li><strong>2026-12-11 的實例。</strong>資服司 UAT 還原 6/20 備份後執行了清空腳本，並用先前留存的表回填，管理帳號與單位帳號登入出現「帳號尚未設定可使用的系統權限」。重新還原、不清空、不回填後恢復正常。</li>
+        <li><strong>系統設定不整張換。</strong>設定表裡有五個「目前年度」跟著資料日期走（驗收查詢第 22～26 項），整張換成別份會對不上。資服司需要用自己的值時，登入後到「系統管理 &gt; 系統參數設定」只改需要的那幾項。</li>
+        <li><strong>寄信排程與排程主機先不要開。</strong>備份會帶著板橋的待寄信件（驗收查詢第 21 項），收件人可能是真實信箱。備份裡寄信排程是關的、排程主機是板橋的主機，所以原樣使用不會寄出；要在資服司開寄信之前，先把待寄信件處理掉。</li>
+        <li><strong>程式版本另外確認。</strong>資料換好不代表程式是新版；頁面權限資料比程式新時，選單可能出現還打不開的項目。</li>
+        <li>驗收查詢的項目有增減時，改這一頁；兩邊一律用這一頁的同一支。</li>
+      </ul>
+    </div>
+
     <!-- Swagger 連結 -->
     <div style="margin-bottom: 32px;">
       <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">Swagger 連結</h3>
