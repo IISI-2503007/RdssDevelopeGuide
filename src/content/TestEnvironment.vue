@@ -74,17 +74,17 @@
             <tr><td>1/1</td><td>管考獎懲、基金</td><td><code>rdss_0101</code></td><td>已重載（2026-12-10）</td></tr>
             <tr><td>4/15</td><td>甄選、績優、入口；管考獎懲</td><td><code>rdss_0415</code></td><td>已重載（2026-12-10）</td></tr>
             <tr><td>6/20</td><td>員額（含服勤、服契）、成效</td><td><code>rdss_0620</code></td><td>已重載（2026-12-10）</td></tr>
-            <tr><td>11/4</td><td>自創、役男報到</td><td>尚無，待準備</td><td>舊系統 11/4 的角色表已有；等日期副本備好後重載</td></tr>
-            <tr><td>12/9</td><td>役男、出境、入口</td><td>尚無，待準備</td><td>尚無：要先取得舊系統 12/9 的角色表</td></tr>
+            <tr><td>11/4</td><td>自創、役男報到</td><td>沒有專用的資料庫，借用現有的來做（見下一段）</td><td>舊系統 11/4 的角色表已有；做乾淨備份時重載</td></tr>
+            <tr><td>12/9</td><td>役男、出境、入口</td><td>沒有專用的資料庫，借用現有的來做（見下一段）</td><td>尚無：要先取得舊系統 12/9 的角色表</td></tr>
             <tr><td>9/24</td><td>這一輪沒有排（2026-11 彙整時是役男）</td><td><code>rdss_0924</code></td><td>已重載（2026-12-10）</td></tr>
           </tbody>
         </table>
       </div>
       <ul style="padding-left: 20px; line-height: 1.9;">
         <li>複測順序：員額 → 甄選 → 役男 → 獨立模組。員額核配沒完成不進甄選；成效要先填完，原用人單位、績優單位才能接續新年度員額申請。</li>
-        <li>一個日期的資料要三樣都做完才算完整：倒好那一天的資料、18 張不覆蓋表用板橋 SIT 的版本回填、業務身分用舊系統同一天的角色表重載（<code>PERM-20261210-011</code>，見第 17、20 章）。少了第三樣，報表會少列單位、役男身分會對不上。完整做法與順序見下一段第 1～6 步。</li>
+        <li>一個日期的資料要三樣都做完才算完整：倒好那一天的資料、18 張不覆蓋表用板橋 SIT 的最新版本補上、業務身分用舊系統同一天的角色表重載（<code>PERM-20261210-011</code>，見第 17、20 章）。少了第三樣，報表會少列單位、役男身分會對不上。完整做法與順序見下一段第 1～6 步。</li>
         <li>要用新的資料日期時，先取得舊系統那一天的角色表 <code>NCA_USER_TO_ROLE</code>，再照同一套做。</li>
-        <li>板橋 UAT（<code>rdss_n</code>）目前的資料雖然也是 11/4，但它是板橋 UAT，不當作這張表的日期副本；11/4 要另外準備一份。</li>
+        <li>板橋 UAT（<code>rdss_n</code>）目前的資料雖然也是 11/4，但平常有人在上面測，直接備份出去不算乾淨備份；11/4 的乾淨備份要照下一段第 1～6 步做一份。</li>
         <li>國民年金要用上半年的資料；出境不受資料日期影響，這一輪排在 12/9 那一份。</li>
       </ul>
     </div>
@@ -97,17 +97,18 @@
       </article>
       <p style="margin-bottom: 12px;"><strong>十二個步驟缺一不可。</strong>任何一步沒有完成或沒有回報，就不算換好，不通知測試人員開始測。</p>
       <p style="margin-bottom: 12px;">做法：每個資料日期由 DBA 在板橋做一份「乾淨備份」（資料倒好、該補的都補完、還沒有人登入測過）。之後任何環境要換這個日期的資料，或測到一半要重來，都是還原這一份，不用重倒，也不用再執行任何 SQL。</p>
+      <p style="margin-bottom: 12px;">乾淨備份是一個備份檔，不是一個資料庫。做的時候需要一個資料庫當工作的地方，備份出來之後留的是檔案；資料庫隨時可以倒成不同日期的資料，所以板橋不再為新的日期新建資料庫。</p>
       <p style="margin-bottom: 8px;"><strong>第一段：DBA 在板橋做乾淨備份（第 1～6 步）</strong></p>
       <div class="table-wrap" style="margin-bottom: 16px;">
         <table>
           <thead><tr><th style="width: 48px;">步驟</th><th style="width: 90px;">誰做</th><th>做什麼</th><th>怎麼確認做完</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td>DBA</td><td>在板橋倒好這個日期的資料</td><td>說得出資料日期與資料庫名稱</td></tr>
-            <tr><td>2</td><td>DBA</td><td>18 張不覆蓋表，從板橋 SIT（資料庫 <code>rdss</code>）<strong>目前</strong>的內容複製過來。不用先前另外留存的版本</td><td>驗收查詢第 02～08 項與板橋 SIT 相同</td></tr>
+            <tr><td>1</td><td>DBA</td><td>在板橋倒好這個日期的資料。實際做法是整個資料庫還原那一天的備份檔，所以還原後要補兩件事：確認系統連線用的帳號進得去；補跑備份之後才加的改資料表結構的包</td><td>「有沒有被用過」那一句查出來的日期等於資料日期；「資料表欄位有沒有少」那一句回 0 筆</td></tr>
+            <tr><td>2</td><td>DBA</td><td>18 張不覆蓋表，用板橋 SIT 的<strong>最新版本</strong>補上（平常就是資料庫 <code>rdss</code> 目前的內容）。不可以用舊的版本</td><td>驗收查詢第 02～08 項與最新版本記的數字相同</td></tr>
             <tr><td>3</td><td>DBA</td><td>執行「倒資料後密碼時間與排程總開關」包。要排在第 2 步之後（第 2 步會把排程總開關蓋回去）</td><td>該包的驗證結果是 PASS</td></tr>
             <tr><td>4</td><td>DBA</td><td>匯入舊系統同一天的角色表 <code>NCA_USER_TO_ROLE</code>，執行 <code>PERM-20261210-011</code> 重載業務身分</td><td>該包的驗證結果是 PASS</td></tr>
-            <tr><td>5</td><td>DBA</td><td>在這份資料上跑「驗收查詢」，把結果存下來</td><td>有一份 29 項的結果</td></tr>
-            <tr><td>6</td><td>DBA</td><td><strong>第 1～5 步都做完、還沒有人登入測試之前</strong>就備份。備份檔留存，不刪。交給 SE 時同時給三樣：資料日期、備份時間、第 5 步的結果</td><td>下面「有沒有被用過」那一句查出來的日期等於資料日期</td></tr>
+            <tr><td>5</td><td>DBA</td><td>在這份資料上跑「驗收查詢」與「資料表欄位有沒有少」，把結果存下來</td><td>有一份 29 項的結果；欄位那一句回 0 筆</td></tr>
+            <tr><td>6</td><td>DBA</td><td><strong>第 1～5 步都做完、還沒有人登入測試之前</strong>就備份。備份檔留存，不刪。對照下面「交出去之前要全部符合」，全部符合就直接交給 SE，同時給三樣：資料日期、備份時間、第 5 步的 29 項結果，並把同一則訊息貼在群組。另外記下這一份用的是哪一版 18 張表</td><td>「交出去之前要全部符合」五項都符合。有一項不符合就不交，先回報負責人</td></tr>
           </tbody>
         </table>
       </div>
@@ -121,20 +122,51 @@
             <tr><td>9</td><td>SE</td><td>重啟後端</td><td>後端啟動時間晚於還原時間</td></tr>
             <tr><td>10</td><td>SE</td><td>在資服司跑同一支「驗收查詢」</td><td><strong>29 項與 DBA 第 5 步的結果逐項相同</strong>（第 01 項資料庫名稱除外）</td></tr>
             <tr><td>11</td><td>SE</td><td>用一個管理帳號、一個單位帳號登入</td><td>兩個都進得去，選單有出來</td></tr>
-            <tr><td>12</td><td>SE 回報，負責人或 SA 確認</td><td>用下面的回報格式貼在群組。負責人或 SA 看過齊全，才通知測試人員</td><td>回報的六項都有填</td></tr>
+            <tr><td>12</td><td>SE 回報，負責人或 SA 確認</td><td>回傳填好的「資服司還原確認表」。負責人或 SA 看過，才通知測試人員</td><td>確認表最下面的結論顯示「可以」</td></tr>
           </tbody>
         </table>
       </div>
       <p style="margin-bottom: 8px;"><strong>有沒有被用過</strong>（唯讀。第 6 步備份前跑一次；SE 懷疑拿到舊備份時也可以跑）：</p>
       <pre v-pre style="margin: 0 0 8px;"><code>SELECT MAX(ACTION_TIME) AS 最後一筆操作紀錄時間 FROM dbo.RDSYS_USER_OP_LOG;</code></pre>
       <p style="margin-bottom: 16px;">剛倒完的資料，這個時間會落在資料日期當天（例如 6/20 的資料是 6/20）。比資料日期晚，就代表倒完之後有人登入操作過，這份不能當乾淨備份。</p>
-      <p style="margin-bottom: 8px;"><strong>回報格式</strong>（第 12 步，每換一次資料貼一次）：</p>
-      <pre v-pre style="margin: 0 0 16px;"><code>環境:資服司 UAT
-資料日期:
-備份時間(DBA 提供):
-還原完成時間:
-驗收查詢:29 項與 DBA 的結果相同／第 __ 項不同
-登入確認:管理帳號 可／不可;單位帳號 可／不可</code></pre>
+      <p style="margin-bottom: 8px;"><strong>資料表欄位有沒有少</strong>（唯讀。只有 DBA 在板橋跑；列出板橋 SIT 有、這個資料庫沒有的欄位，要回 0 筆。把 <code>rdss_0620</code> 換成要檢查的資料庫名稱，共兩處）：</p>
+      <pre v-pre style="margin: 0 0 8px;"><code>SELECT st.name AS 表名, sc.name AS 欄位
+FROM rdss.sys.columns sc
+JOIN rdss.sys.tables st ON st.object_id = sc.object_id
+JOIN rdss.sys.schemas ss ON ss.schema_id = st.schema_id
+WHERE ss.name = 'dbo' AND st.name NOT LIKE 'ZZ%'
+  AND st.name NOT LIKE '%[_]BAK[_]%' AND st.name &lt;&gt; 'sysdiagrams'
+  AND NOT EXISTS (SELECT 1 FROM rdss_0620.sys.columns dc
+                  JOIN rdss_0620.sys.tables dt ON dt.object_id = dc.object_id
+                  JOIN rdss_0620.sys.schemas ds ON ds.schema_id = dt.schema_id
+                  WHERE ds.name = 'dbo' AND dt.name = st.name AND dc.name = sc.name)
+ORDER BY 1, 2;</code></pre>
+      <p style="margin-bottom: 16px;">有回東西，就是還有改資料表結構的包沒補跑。目前已知要補的一包：<code>STUDENT_LIMIT_YEAR</code> 加 <code>LIMIT_YEAR_AFTER</code> 欄位。</p>
+      <p style="margin-bottom: 8px;"><strong>交出去之前要全部符合</strong>（第 6 步，DBA 自己對照，不用等人看過）：</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th>項目</th><th>要是多少</th></tr></thead>
+          <tbody>
+            <tr><td>驗收查詢第 05、06、29 項</td><td>0</td></tr>
+            <tr><td>驗收查詢第 02～08 項</td><td>跟 18 張表最新版本記的數字相同</td></tr>
+            <tr><td>資料表欄位有沒有少</td><td>0 筆</td></tr>
+            <tr><td>最後一筆操作紀錄時間（「有沒有被用過」那一句）</td><td>資料日期當天</td></tr>
+            <tr><td>6/20 那一份：<code>SELECT COUNT(*) FROM dbo.PLAN_ASK_SIGNUP WHERE YY = 116;</code></td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-bottom: 8px;"><strong>資服司還原確認表</strong>（第 12 步。Excel 一頁，每換一次資料用一份，由 SE 填好回傳；檔案向負責人索取）：</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th style="width: 160px;">段落</th><th>內容</th></tr></thead>
+          <tbody>
+            <tr><td>這次換的資料</td><td>資料日期、備份時間（DBA 交備份時會給）、還原完成時間、執行人</td></tr>
+            <tr><td>要做的事</td><td>第 7～12 步各一列。其中四列做完選「是」：還原的是這次的備份、還原後沒有清空沒有回填沒有整張換設定、後端已重啟、兩個帳號都登入得進去</td></tr>
+            <tr><td>驗收查詢 29 項</td><td>DBA 的值、資服司的值各整欄複製貼上，表格自動比對</td></tr>
+            <tr><td>結論</td><td>自動顯示「可以」或「還不行」</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p style="margin-bottom: 8px;"><strong>驗收查詢</strong>（唯讀。DBA 在板橋跑一次、SE 在資服司跑一次，兩邊的結果要一樣）：</p>
       <pre v-pre style="margin: 0 0 16px; max-height: 420px; overflow: auto;"><code>SELECT N'01 資料庫名稱' AS 項目, CONVERT(nvarchar(100), DB_NAME()) AS 值
 UNION ALL SELECT N'02 頁面清單筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_PERMISSION
@@ -171,8 +203,11 @@ ORDER BY 1;</code></pre>
         <li><strong>2026-12-11 的實例。</strong>資服司 UAT 還原 6/20 備份後執行了清空腳本，並用先前留存的表回填，管理帳號與單位帳號登入出現「帳號尚未設定可使用的系統權限」。重新還原、不清空、不回填後恢復正常。</li>
         <li><strong>為什麼要在沒人測過之前備份。</strong>同一天另一個實例：板橋 6/20 那一份 11/30 建好，12/1 起內部就在上面測試，12/10 才備份交給資服司。備份裡 116 年已經有 18 筆員額申請、審查已確認，資服司沒辦法從員額申請第一步開始測，只能請 DBA 重做一份。</li>
         <li><strong>要重來就還原同一份。</strong>資服司測到一半要回到起點，SE 再還原一次同一份乾淨備份，從第 7 步做起。板橋的日期資料庫要重來，由 DBA 還原同一份。</li>
-        <li><strong>乾淨備份什麼時候要更新。</strong>頁面權限、角色或資料表結構有異動時，由負責人通知 DBA。DBA 還原乾淨備份，重做第 2～6 步（有改資料表結構時先執行那一包），新的備份取代舊的。資料本身不用重倒。</li>
-        <li><strong>新的資料日期。</strong>第 3 步那一包鎖定了可以執行的資料庫名稱。新增日期資料庫時，先把資料庫名稱告訴負責人，由 PG 出新版，否則執行會被擋下。</li>
+        <li><strong>板橋 SIT 的 18 張表有更新時，備份一次當最新版本。</strong>板橋 SIT（資料庫 <code>rdss</code>）的 18 張不覆蓋表任何一張有更新，負責人通知 DBA 改了哪張、為什麼改；DBA 把 18 張表備份一份當最新版本，記錄備份日期時間、因為哪一次異動、檔案放在哪，並在 <code>rdss</code> 跑驗收查詢，把第 02～09 項、第 11～19 項的數字一起記下來；負責人在我方的異動紀錄記同一筆。舊版本留著不刪，但之後只用最新的。</li>
+        <li><strong>乾淨備份什麼時候要更新。</strong>各日期的資料與 18 張表的最新版本分開管。權限或資料表結構改了，只更新 18 張表的最新版本，各日期的乾淨備份先不動。某個日期要用的前一個工作天，DBA 看那份乾淨備份用的是哪一版 18 張表：同一版就直接用；比較舊，才還原那份乾淨備份、重做第 2～6 步（有改資料表結構時先執行那一包），新的備份取代舊的。資料本身不用重倒，這一輪沒排到的日期不用動。</li>
+        <li><strong>沒有專用資料庫的日期（目前是 11/4、12/9）。</strong>借用當下沒人在用的資料庫做第 1～6 步，備份完還回去。優先借四組日期資料庫（做完還原回它自己的乾淨備份）。板橋 UAT（<code>rdss_n</code>）也可以借，借之前先把它現在的內容備份起來，做完還原回去。板橋 SIT（<code>rdss</code>）排在最後：除了先備份、做完還原，還要先確認 18 張表已經有最新版本的備份，借的期間板橋 SIT 的後端要先停（它是排程主機，不停的話排程會跑，資料就不乾淨）。</li>
+        <li><strong>第 3 步那一包鎖定了可以執行的資料庫名稱。</strong>目前只認四組日期資料庫。借板橋 UAT 或板橋 SIT 來做時，先告訴負責人，由 PG 出新版，否則執行會被擋下。</li>
+        <li><strong>板橋 SIT、板橋 UAT 現在的內容直接備份出去，不算乾淨備份。</strong>這兩個環境平常都有人在測，備份出來會帶著測試資料。</li>
         <li><strong>系統設定不整張換。</strong>設定表裡有五個「目前年度」跟著資料日期走（驗收查詢第 22～26 項），整張換成別份會對不上。資服司需要用自己的值時，登入後到「系統管理 &gt; 系統參數設定」只改需要的那幾項。</li>
         <li><strong>寄信排程與排程主機先不要開。</strong>備份會帶著板橋的待寄信件（驗收查詢第 21 項），收件人可能是真實信箱。備份裡寄信排程是關的、排程主機是板橋的主機，所以原樣使用不會寄出；要在資服司開寄信之前，先把待寄信件處理掉。</li>
         <li><strong>程式版本另外確認。</strong>資料換好不代表程式是新版；頁面權限資料比程式新時，選單可能出現還打不開的項目。</li>
