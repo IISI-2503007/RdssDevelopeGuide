@@ -10,7 +10,7 @@
           <li>PG 依本章做出交付包（一個 zip），先在板橋 SIT 試跑（<code>@Apply=0</code>，不寫入），並對過本章最後的「交付前檢查清單」。</li>
           <li>看目標表決定誰在板橋 SIT 執行、包交給誰：
             <ul style="margin: 4px 0; padding-left: 20px; list-style: disc;">
-              <li><strong>在 18 張不覆蓋表</strong>：<strong>PG 自己</strong>在板橋 SIT 執行（試跑 → <code>@Apply=1</code> → 驗證），結果寫進執行單，再把包交給 <strong>alvis.wu</strong> 覆核（不在時交 SA）。alvis.wu 覆核後通知 DBA 同步其他板橋環境。</li>
+              <li><strong>在 18 張不覆蓋表</strong>：<strong>PG 自己</strong>在板橋 SIT 執行（試跑 → <code>@Apply=1</code> → 驗證），結果寫進執行單，再把包交給 <strong>alvis.wu</strong> 覆核（不在時交 SA）。alvis.wu 覆核後通知 DBA 同步其他板橋環境，並請 DBA 把板橋 SIT 的 18 張表備份一次當最新版本（2026-12-11 起，見第 17 章）。</li>
               <li><strong>其他</strong>（一般資料表的修正、改資料表結構）：PG 只試跑，不寫入。包交給 <strong>DBA</strong>，同一則訊息副本給 alvis.wu（不在時副本給 SA）。DBA 執行板橋環境，含板橋 SIT。</li>
               <li>PG 可以自己在板橋 SIT 寫入的只有不覆蓋表。同一個任務同時改到兩種表時，分成兩包。</li>
             </ul>

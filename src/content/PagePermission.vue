@@ -480,6 +480,83 @@ if (accountDetails.isRdssOffice()) {
       </ol>
     </div>
 
+    <!-- 帳號功能權限設定能改什麼 -->
+    <div style="margin-bottom: 32px;">
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">「帳號功能權限設定」能改什麼、不能改什麼（2026-12-09）</h3>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th>項目</th><th>能不能在畫面上改</th><th>怎麼改</th></tr></thead>
+          <tbody>
+            <tr><td>個別帳號的頁面權限、功能角色</td><td>能</td><td>編輯畫面勾選後按「儲存」</td></tr>
+            <tr><td>各帳號類別（角色）的預設頁面權限（<code>ACCOUNT = 'NULL'</code> 的列）</td><td>不能</td><td>只能出 DBA 交付包（第 20 章），並記在 <code>permission-control\CHANGELOG.md</code></td></tr>
+            <tr><td>頁面清單（<code>RDSYS_PERMISSION</code>）</td><td>不能</td><td>同上</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="margin-bottom: 8px; font-weight: 600;">「確定重設」新舊系統不同</p>
+      <div class="table-wrap" style="margin-bottom: 8px;">
+        <table>
+          <thead><tr><th></th><th>舊系統</th><th>新系統</th></tr></thead>
+          <tbody>
+            <tr><td>頁面清單、帳號類別的預設頁面權限</td><td>全部刪除，依程式內建定義（<code>PermissionInitiator</code>、<code>NCA_PERMISSION_01</code>～<code>09</code>）重建</td><td>不動。新系統沒有程式內建定義，規則只存在資料庫</td></tr>
+            <tr><td>個人授權</td><td>全部刪除，依設定檔重建</td><td>只重建設定檔有資料的帳號</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-bottom: 16px;">新系統的規則定版 = 板橋 SIT 的資料 + 交付包 + <code>CHANGELOG.md</code>。沒有任何按鈕可以把規則還原。</p>
+
+      <p style="margin-bottom: 8px; font-weight: 600;">「確定重設」已停用（2026-12-10）</p>
+      <ul style="margin: 0 0 16px; padding-left: 20px; line-height: 1.8;">
+        <li>前端拿掉「確定重設」按鈕；入口按鈕由「系統權限資料重設」改名「個人權限差異檢查」（負責人同意），進去後的頁面標題「帳號功能權限設定結果」與管理畫面小標題「版更相關選單、權限異動」維持原名；該頁只列出設定檔與實際個人授權不一致的項目，不異動資料。</li>
+        <li>後端 <code>/ADM_011B04/resetPermissions</code> 一律回 410；<code>Adm011b04Service.resetPermissions</code> 保留但沒有呼叫端。</li>
+        <li>原因：重設在舊系統的用途是把程式內建的選單與角色權限灌進資料庫，新系統沒有這份內建定義；整批重建個人授權沒有確認步驟，設定檔有誤時會整批照錯的重建。</li>
+        <li>改版時的做法：選單、角色權限的異動一律出 DBA 交付包；需要整批重建個人授權時也出交付包（有試跑與還原）。</li>
+        <li>上一段「個人權限設定檔連動」提到「按確定重設」的地方，指的是停用前的行為；「儲存」的行為不變。</li>
+      </ul>
+
+      <p style="margin-bottom: 8px; font-weight: 600;"><code>ADM_0219</code> 功能權限異動紀錄不是合約功能</p>
+      <p style="margin-bottom: 16px;">開發維護與測試用的頁面，不在合約功能項目內，只給 NCA001 個人授權。盤點合約功能、產程式碼清單或測試紀錄表時不要列入。</p>
+
+      <p style="margin-bottom: 8px; font-weight: 600;">異動紀錄</p>
+      <ul style="margin: 0 0 16px; padding-left: 20px; line-height: 1.8;">
+        <li>「儲存」寫一筆 <code>ACTION_TYPE = 帳號權限儲存</code>，「確定重設」寫一筆 <code>ACTION_TYPE = 系統權限資料重設</code>（<code>FUNC_CODE = ADM_0213</code>）。內容比的是儲存或重設前後的實際個人授權（<code>RDSYS_PERMISSION_USER</code>）。</li>
+        <li>這兩種紀錄只在「功能權限異動紀錄」（<code>ADM_0219</code>）查得到；「異動紀錄查詢」不顯示。</li>
+        <li><code>ADM_0219</code> 的查詢 API 以完整功能代碼檢核（<code>AuthorizationService.hasFunctionCode</code>）；自己沒有 <code>ADM_0219</code> 的操作者，在「帳號功能權限設定」替別人勾或取消這一頁都不會生效。</li>
+        <li>「儲存」提交後會清掉被編輯帳號的功能代碼快取（<code>AuthorizationService.evictAccountFunctionCodes</code>）。</li>
+        <li>直接下 SQL 的異動系統記不到，一律走交付包並記在 <code>CHANGELOG.md</code>。</li>
+      </ul>
+
+      <p style="margin-bottom: 8px; font-weight: 600;">角色表 <code>RDSYS_USER_TO_RXLE</code> 有兩種資料</p>
+      <div class="table-wrap" style="margin-bottom: 8px;">
+        <table>
+          <thead><tr><th>種類</th><th>例</th><th>誰寫的</th></tr></thead>
+          <tbody>
+            <tr><td>功能角色</td><td>專案辦公室管理人員 30、基金管理負責人 90</td><td>「帳號功能權限設定」</td></tr>
+            <tr><td>業務身分（固定六種）</td><td>用人單位 4、用人單位分支部門 5、產業訓儲替代役用人單位 8、研發替代役用人單位 9、受訓前役男 24、轉調役男 25</td><td>業務流程（員額核定、役男、甄選）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-bottom: 8px;">兩種資料倒資料時的處理不同（2026-12-10 裁定）：</p>
+      <div class="table-wrap" style="margin-bottom: 8px;">
+        <table>
+          <thead><tr><th>種類</th><th>倒資料時</th><th>要改時走哪裡</th></tr></thead>
+          <tbody>
+            <tr><td>功能角色</td><td>固化：用板橋 SIT 的最新版本補上</td><td>交付包（第 20 章分類 B），記進 <code>CHANGELOG.md</code></td></tr>
+            <tr><td>業務身分（六種）</td><td>跟著倒資料走：DBA 每次倒完資料後，匯入同一天的舊系統 <code>NCA_USER_TO_ROLE</code>，執行 <code>PERM-20261210-011</code> 整批重載</td><td>不用交付包去改。資料不對時先查那個環境倒完資料後有沒有跑重載</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul style="margin: 0 0 16px; padding-left: 20px; line-height: 1.8;">
+        <li>業務身分的帳號有身分證字號（受訓前役男、轉調役男），不寫進 SQL 檔、交付包或訊息。</li>
+        <li>報表少列單位時先查是不是缺角色列（KAN-2215）。</li>
+        <li>正式上線搬資料當天，業務身分用搬移當天的舊系統角色表重載一次。</li>
+      </ul>
+
+      <p style="margin-bottom: 8px; font-weight: 600;">板橋 SIT 的 18 張不覆蓋表有更新時（2026-12-11）</p>
+      <p style="margin-bottom: 0;">頁面清單、授權、設定檔、角色表都在 18 張不覆蓋表內。板橋 SIT（資料庫 <code>rdss</code>）任何一張有更新，負責人通知 DBA 把 18 張表備份一次當最新版本；DBA 記錄備份日期時間與原因，負責人在 <code>CHANGELOG.md</code> 記同一筆。各環境補 18 張表時只用最新版本。細節見第 17 章與「測試環境」頁。</p>
+    </div>
+
     <!-- 常見錯誤 -->
     <div style="margin-bottom: 32px;">
       <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">常見錯誤排查</h3>
