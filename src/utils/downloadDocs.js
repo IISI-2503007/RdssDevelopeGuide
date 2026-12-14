@@ -28,6 +28,11 @@ import dbaSheet from '@/docs/assets/dba-package/00_DBA執行單.md?raw'
 import dbaForward from '@/docs/assets/dba-package/01_forward_範本.sql?raw'
 import dbaVerification from '@/docs/assets/dba-package/02_verification.sql?raw'
 import dbaRollback from '@/docs/assets/dba-package/03_rollback_範本.sql?raw'
+import updateSkill from '@/docs/assets/rdss-guide-update/SKILL.md?raw'
+import updateSkillMetadata from '@/docs/assets/rdss-guide-update/agents/openai.yaml?raw'
+import updateUsage from '@/docs/assets/guide-update-usage.md?raw'
+
+export const guideVersion = '2026-12-14'
 
 // protected: true 的項目對應 Home.vue 上鎖的章節，未解鎖時不打包。
 // Home.vue 的 sections 改了哪章上鎖，這裡要一起改。
@@ -62,16 +67,17 @@ const assets = [
   { name: 'dba-package/03_rollback_範本.sql', content: dbaRollback, protected: true }
 ]
 
-export async function downloadAllDocs({ includeProtected = false } = {}) {
+export function createDocsZip({ includeProtected = false } = {}) {
   const zip = new JSZip()
   const folder = zip.folder('RDSS專案-前後端協作規範')
   const allowed = item => includeProtected || !item.protected
+  const allowedDocs = docs.filter(allowed)
+  const allowedAssets = assets.filter(allowed)
 
-  for (const doc of docs.filter(allowed)) {
+  for (const doc of allowedDocs) {
     folder.file(doc.name, doc.content)
   }
 
-  const allowedAssets = assets.filter(allowed)
   if (allowedAssets.length) {
     const assetFolder = folder.folder('assets')
     for (const asset of allowedAssets) {
@@ -79,6 +85,22 @@ export async function downloadAllDocs({ includeProtected = false } = {}) {
     }
   }
 
+  folder.file('使用說明-更新規範.md', updateUsage)
+  folder.file('skills/rdss-guide-update/SKILL.md', updateSkill)
+  folder.file('skills/rdss-guide-update/agents/openai.yaml', updateSkillMetadata)
+  folder.file('規範版本.json', JSON.stringify({
+    schemaVersion: 1,
+    guideVersion,
+    includesProtected: includeProtected,
+    documents: allowedDocs.map(doc => doc.name),
+    assets: allowedAssets.map(asset => `assets/${asset.name}`),
+    note: '只列本包實際收錄的規範與附件；未收錄不代表刪除，不含僅在網站顯示的章節。'
+  }, null, 2))
+  return zip
+}
+
+export async function downloadAllDocs(options = {}) {
+  const zip = createDocsZip(options)
   const blob = await zip.generateAsync({ type: 'blob' })
   saveAs(blob, 'RDSS專案-前後端協作規範.zip')
 }

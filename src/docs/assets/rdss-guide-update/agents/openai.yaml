@@ -1,0 +1,4 @@
+interface:
+  display_name: "RDSS 規範更新"
+  short_description: "比對新舊 RDSS 規範，補入更新並保留個人開發流程與客製設定"
+  default_prompt: "請用 $rdss-guide-update 換上新的規範，保留我的開發模式與客製內容，衝突的部分再問我。"

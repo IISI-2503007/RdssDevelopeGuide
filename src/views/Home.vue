@@ -36,7 +36,7 @@
             </svg>
             {{ isDownloading ? '打包中...' : '下載規範MD檔' }}
           </button>
-          <span class="text-xs sm:text-sm text-gray-500">最後編輯日期：2026-12-03</span>
+          <span class="text-xs sm:text-sm text-gray-500">最後編輯日期：{{ guideVersion }}</span>
         </div>
       </div>
     </header>
@@ -157,7 +157,7 @@
 <script setup>
 import { defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { NCollapse, NCollapseItem } from 'naive-ui'
-import { downloadAllDocs } from '@/utils/downloadDocs'
+import { downloadAllDocs, guideVersion } from '@/utils/downloadDocs'
 import { isDark, toggleTheme } from '@/utils/theme'
 import PasswordGate from '@/content/PasswordGate.vue'
 
