@@ -128,7 +128,7 @@
                   <td><code>number</code></td>
                   <td>Integer</td>
                   <td>✅</td>
-                  <td>當前頁碼（<strong>0-based</strong>，Spring Data JPA 原生值，前端 <code style="background: var(--c-bg-gray-100); padding: 2px 4px; border-radius: 3px;">extractPaginationContent</code> 會自動 +1 轉回 1-based 顯示）</td>
+                  <td>當前頁碼（<strong>1-based</strong>，Pagination 建構子已將內部 0-based 頁碼 +1，前端 extractPaginationContent 直接使用，不再加 1）</td>
                 </tr>
                 <tr>
                   <td><code>size</code></td>
@@ -152,7 +152,7 @@
                   <td><code>offset</code></td>
                   <td>Integer/Long</td>
                   <td>✅</td>
-                  <td>起始索引 = number × size（0-based）</td>
+                  <td>起始索引 = (number - 1) × size（offset 從 0 開始）</td>
                 </tr>
               </tbody>
             </table>
@@ -266,11 +266,11 @@
 }</pre>
                   </div>
                   <div>
-                    <p style="margin-bottom: 8px; color: var(--c-text-blue-600);">✓ 格式 2：使用 number/pageSize（Spring Data JPA 原生格式）</p>
+                    <p style="margin-bottom: 8px; color: var(--c-text-blue-600);">✓ 格式 2：使用 number/pageSize（相容欄位，number 同樣為 1-based；不是直接回傳 Spring Page）</p>
                     <pre>// API 回應格式
 {
   content: [...],      // 資料陣列
-  number: 0,          // 0-based，前端自動 +1 轉為顯示頁碼
+  number: 1,          // 1-based，前端直接使用
   pageSize: 15,       // 每頁筆數（替代 size）
   totalPages: 10,     // 總頁數
   total: 150,         // 總筆數
@@ -397,7 +397,7 @@ updatePaginationPage(2)
                     <td>Number</td>
                     <td>❌</td>
                     <td>10</td>
-                    <td>每頁筆數</td>
+                    <td>元件自身預設；使用 usePagination 時應傳入 paginationModel.pageSize（預設 15），不可與 API 預設混用</td>
                   </tr>
                   <tr>
                     <td><code>maxPageButtons</code></td>
@@ -934,7 +934,7 @@ updatePaginationPage(2)</pre>
                     <tr>
                       <td><code>DefaultPageParams</code></td>
                       <td>moi.rdss.platform.paging.DefaultPageParams</td>
-                      <td>分頁參數基礎類，預設 pageNo=1、pageSize=10</td>
+                      <td>分頁參數基礎類，預設 pageNo=1、pageSize=15</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1030,8 +1030,8 @@ public class FooListReq extends DefaultPageParams {
                     </tr>
                     <tr>
                       <td><code>pageSize</code></td>
-                      <td>10</td>
-                      <td>每頁預設 10 筆</td>
+                      <td>15</td>
+                      <td>每頁預設 15 筆</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1055,12 +1055,12 @@ public class FooListReq extends DefaultPageParams {
   "content": [],          // 資料集合
   "total": 100,           // 總筆數
   "size": 10,             // 每頁筆數
-  "number": 1,            // 目前頁次（0-based，Spring Data JPA 原生值，第 1 頁 = 0）
+  "number": 1,            // 目前頁次（1-based，第 1 頁 = 1）
   "totalPages": 10,       // 總頁數
   "numberOfElements": 10, // 本頁實際筆數
   "first": true,          // 是否為第一頁
   "last": false,          // 是否為最後一頁
-  "offset": 0,            // 分頁位移
+  "offset": 0,            // 分頁位移 = (number - 1) * size
   "empty": false,         // 是否有資料
   "extra": {}             // 額外附加資料（選用）
 }</pre>
@@ -1135,7 +1135,7 @@ return existingPagination.map(entity -&gt; convertToDto(entity));</pre>
               <p style="color: var(--c-text-amber-800); font-weight: 600; margin-bottom: 8px;">⚠️ 注意：</p>
               <ol style="color: var(--c-text-amber-800); margin: 0; padding-left: 20px; line-height: 1.8;">
                 <li>Spring Data JPA 的頁碼從 0 開始，前端傳入的 pageNo 從 1 開始。可使用 <code style="background: var(--c-bg-amber-200); padding: 2px 6px; border-radius: 4px;">RequestUtils.getPageRequest(req)</code> 自動轉換，或自行處理 -1 的計算。</li>
-                <li><code style="background: var(--c-bg-amber-200); padding: 2px 6px; border-radius: 4px;">Pagination&lt;T&gt;</code> 的 <code style="background: var(--c-bg-amber-200); padding: 2px 6px; border-radius: 4px;">number</code> 欄位保持 Spring Data JPA 原生的 <strong>0-based</strong> 值，前端 <code style="background: var(--c-bg-amber-200); padding: 2px 6px; border-radius: 4px;">extractPaginationContent</code> 會自動 +1 轉為顯示用的 1-based 頁碼，後端<strong>不需要</strong>自行做 +1 轉換。</li>
+                <li>Pagination&lt;T&gt; 建構子接收 <strong>0-based</strong> 的 pageNumber／Pageable，內部已 +1，對外 number 為 <strong>1-based</strong>。不要在傳入建構子前先 +1；前端 extractPaginationContent 直接使用回應頁碼，也不再 +1。例如內部 pageNumber=0 → number=1、offset=0；pageNumber=1、size=15 → number=2、offset=15。</li>
               </ol>
             </div>
           </div>
