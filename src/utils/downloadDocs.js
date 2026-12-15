@@ -22,6 +22,7 @@ import doc18 from '@/docs/18-Jira問題單.md?raw'
 import doc19 from '@/docs/19-異動紀錄功能代碼.md?raw'
 import doc20 from '@/docs/20-DBA交付包.md?raw'
 import doc21 from '@/docs/21-權限問題排查.md?raw'
+import doc22 from '@/docs/22-簽章與憑證.md?raw'
 
 // 附件：非 .md 的可取用範本
 import launchJson from '@/docs/assets/launch.json?raw'
@@ -58,7 +59,8 @@ const docs = [
   { name: '18-Jira問題單.md', content: doc18, protected: true },
   { name: '19-異動紀錄功能代碼.md', content: doc19, protected: true },
   { name: '20-DBA交付包.md', content: doc20, protected: true },
-  { name: '21-權限問題排查.md', content: doc21, protected: true }
+  { name: '21-權限問題排查.md', content: doc21, protected: true },
+  { name: '22-簽章與憑證.md', content: doc22, protected: true }
 ]
 
 // 非 .md 的附件，放在 ZIP 內的 assets/ 子資料夾

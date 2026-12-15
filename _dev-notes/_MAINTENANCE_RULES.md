@@ -67,7 +67,7 @@ npm run build
 `src/docs/*.md` 與 `src/docs/assets/` 屬 repo 原始檔，**不受網站密碼保護**（`PasswordGate` 只擋畫面）。
 
 - 需要保護的內容放 `src/content/*.vue`，並在 `Home.vue` 的 sections 標 `protected: true`（現行做法見「測試環境」「測試帳號」兩章，兩者刻意沒有對應 `.md`）
-- 上鎖但保留 `.md` 的章節（2026-12-03 起：10、11、13、14、16、18、19、20；2026-12-15 加 21），`src/utils/downloadDocs.js` 對應項目要標 `protected: true`，未解鎖時「下載規範MD檔」不打包。這只擋站台；本 repo 在 GitHub 是公開的，`src/docs/` 與 `src/content/` 的原始檔任何人都讀得到
+- 上鎖但保留 `.md` 的章節（2026-12-03 起：10、11、13、14、16、18、19、20；2026-12-15 加 21、22），`src/utils/downloadDocs.js` 對應項目要標 `protected: true`，未解鎖時「下載規範MD檔」不打包。這只擋站台；本 repo 在 GitHub 是公開的，`src/docs/` 與 `src/content/` 的原始檔任何人都讀得到
 - 範本類檔案一律去識別化：實際值改成 `<...>` 佔位符，並在檔內說明「去哪裡取值」
 
 ---
@@ -88,6 +88,7 @@ node scripts/preview-md-page.mjs "src/docs/21-權限問題排查.md" dist/_previ
 
 - 查詢有改動時，先在板橋 SIT 實際跑過再放進去。
 - 之後有別章想比照（只維護 md），把該章的 vue 改成同樣寫法即可。
+- 2026-12-15 第 22 章「簽章與憑證」比照辦理：只改 `src/docs/22-簽章與憑證.md`，頁面是 `src/content/SignatureCert.vue`；檢查指令把路徑換成這一份。
 
 ---
 

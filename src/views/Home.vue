@@ -208,8 +208,9 @@ const sections = [
   // ⚠️ 規則：測試環境與測試帳號永遠排在最後兩項，新增規範請插在它們上方。詳見 _dev-notes/_SECTION_ORDER_RULE.md
   { id: 'section-20', title: '20. DBA 交付包', component: defineAsyncComponent(() => import('@/content/DbaDeliverable.vue')), protected: true },
   { id: 'section-21', title: '21. 權限問題排查與處理', component: defineAsyncComponent(() => import('@/content/PermissionTroubleshoot.vue')), protected: true },
-  { id: 'appendix', title: '22. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')), protected: true },
-  { id: 'section-last', title: '23. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')), protected: true }
+  { id: 'section-22', title: '22. 簽章與憑證', component: defineAsyncComponent(() => import('@/content/SignatureCert.vue')), protected: true },
+  { id: 'appendix', title: '23. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')), protected: true },
+  { id: 'section-last', title: '24. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')), protected: true }
 ]
 
 const activeSection = ref(sections[0]?.id || '')
