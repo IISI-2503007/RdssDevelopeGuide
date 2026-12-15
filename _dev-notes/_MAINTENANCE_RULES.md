@@ -67,8 +67,27 @@ npm run build
 `src/docs/*.md` 與 `src/docs/assets/` 屬 repo 原始檔，**不受網站密碼保護**（`PasswordGate` 只擋畫面）。
 
 - 需要保護的內容放 `src/content/*.vue`，並在 `Home.vue` 的 sections 標 `protected: true`（現行做法見「測試環境」「測試帳號」兩章，兩者刻意沒有對應 `.md`）
-- 上鎖但保留 `.md` 的章節（2026-12-03 起：10、11、13、14、16、18、19、20），`src/utils/downloadDocs.js` 對應項目要標 `protected: true`，未解鎖時「下載規範MD檔」不打包。這只擋站台；本 repo 在 GitHub 是公開的，`src/docs/` 與 `src/content/` 的原始檔任何人都讀得到
+- 上鎖但保留 `.md` 的章節（2026-12-03 起：10、11、13、14、16、18、19、20；2026-12-15 加 21），`src/utils/downloadDocs.js` 對應項目要標 `protected: true`，未解鎖時「下載規範MD檔」不打包。這只擋站台；本 repo 在 GitHub 是公開的，`src/docs/` 與 `src/content/` 的原始檔任何人都讀得到
 - 範本類檔案一律去識別化：實際值改成 `<...>` 佔位符，並在檔內說明「去哪裡取值」
+
+---
+
+## 規則 6：第 21 章只改 md，站台頁面自動跟著變
+
+`src/content/PermissionTroubleshoot.vue` 不放內容，它用 `src/utils/renderMd.js` 把 `src/docs/21-權限問題排查.md` 轉成畫面。要改第 21 章只改那份 md。
+
+- `renderMd.js` 只支援規範用到的寫法：標題、段落、清單（可巢狀）、表格、程式碼區塊、引言、行內 `code` 與粗體。表格的儲存格裡不能有 `|`；清單一項寫成一行。
+- 每支查詢前面有一行 `<!-- Q01 -->` 這種定位標記，編號要連續。
+- 改完跑檢查（PowerShell，先 `npm run build`）：
+
+```powershell
+node scripts/preview-md-page.mjs "src/docs/21-權限問題排查.md" dist/_preview.html
+```
+
+要回「檢查通過」。它比對 md 與轉出來的 HTML 的表格數、程式碼區塊數、標籤成對、查詢編號，並產一份本機預覽（在 `dist/` 底下，下次 build 會清掉）。
+
+- 查詢有改動時，先在板橋 SIT 實際跑過再放進去。
+- 之後有別章想比照（只維護 md），把該章的 vue 改成同樣寫法即可。
 
 ---
 

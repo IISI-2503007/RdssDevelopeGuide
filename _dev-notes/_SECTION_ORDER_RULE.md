@@ -18,7 +18,7 @@
 
 ---
 
-## 目前章節順序（2026-12-03）
+## 目前章節順序（2026-12-15）
 
 | 順序 | id | 標題 | 元件 |
 | --- | --- | --- | --- |
@@ -42,10 +42,11 @@
 | 18 | `section-18` | Jira 問題單建單與狀態流程 | JiraTicketRules.vue |
 | 19 | `section-19` | 異動紀錄功能代碼 | AuditLogFuncCode.vue |
 | 20 | `section-20` | DBA 交付包（🔒 protected；範本在 `src/docs/assets/dba-package/`） | DbaDeliverable.vue |
-| **21（倒數第二）** | `appendix` | **測試環境** ⚠️ | TestEnvironment.vue |
-| **22（最後）** | `section-last` | **測試帳號** ⚠️ | TestAccounts.vue |
+| 21 | `section-21` | 權限問題排查與處理（🔒 protected；頁面內容直接取自 `src/docs/21-權限問題排查.md`，只改 md） | PermissionTroubleshoot.vue |
+| **22（倒數第二）** | `appendix` | **測試環境** ⚠️ | TestEnvironment.vue |
+| **23（最後）** | `section-last` | **測試帳號** ⚠️ | TestAccounts.vue |
 
-🔒 上鎖章節（2026-12-03）：10、11、13、14、16、17、18、19、20、21、22。`Home.vue` 的 sections 標 `protected: true`；有對應 md 的章，`src/utils/downloadDocs.js` 的項目也要標 `protected: true`（未解鎖時「下載規範MD檔」不打包）。新增含主機 IP、資料庫名、帳號、人名、權限表內容的章節，比照上鎖。
+🔒 上鎖章節（2026-12-15）：10、11、13、14、16、17、18、19、20、21、22、23。`Home.vue` 的 sections 標 `protected: true`；有對應 md 的章，`src/utils/downloadDocs.js` 的項目也要標 `protected: true`（未解鎖時「下載規範MD檔」不打包）。新增含主機 IP、資料庫名、帳號、人名、權限表內容的章節，比照上鎖。
 
 ---
 

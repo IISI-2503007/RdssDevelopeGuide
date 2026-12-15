@@ -475,7 +475,7 @@ if (accountDetails.isRdssOffice()) {
             <li><code>免連動：</code>理由只能是：只動角色授權／只動上層選單／只改顯示或排序／只動功能角色／審查委員程式管理授權／設定檔無此代碼（附查詢筆數 0）／設定檔名稱路徑欄為空（只改名稱或路徑時，設定檔同代碼列這兩欄全是 NULL）。</li>
           </ul>
         </li>
-        <li>異動前、異動後各跑一次 <code>permission-control\tools\setup_consistency_check.sql</code>，結果存 <code>audits\&lt;YYYYMMDD&gt;\</code>。異動後的落差不能比異動前多。</li>
+        <li>異動前、異動後各跑一次 <code>setup_consistency_check.sql</code>（下載包的 <code>assets/permission/</code> 有這支），把前後的落差總數寫進執行單。異動後的落差不能比異動前多。負責人另外把結果存 <code>permission-control\audits\&lt;YYYYMMDD&gt;\</code>。</li>
         <li>權限表的寫入一律跑交付包的 forward（先 <code>@Apply=0</code>），不用 MCP 直接下 INSERT／UPDATE／DELETE。</li>
       </ol>
     </div>
@@ -614,7 +614,7 @@ WHERE PERMISSION_SN = (SELECT SN FROM RDSYS_PERMISSION WHERE FUNC_CODE = 'QSP042
         <li>點擊頁面確認不再 403</li>
         <li>以無授權角色嘗試存取，確認是否回傳 403</li>
         <li>若有新增<strong>全新 FUNC_CODE 前綴</strong>的 API endpoint，需重啟服務才能清除後端快取</li>
-        <li>若動到個人授權、FUNC_CODE、頁面名稱或路徑：<code>02_verification.sql</code> 的設定檔一致性段回 <code>PASS</code>；<code>setup_consistency_check.sql</code> 異動後的落差不比異動前多</li>
+        <li>若動到個人授權、FUNC_CODE、頁面名稱或路徑：<code>02_verification.sql</code> 的設定檔一致性段回 <code>PASS</code>；<code>setup_consistency_check.sql</code>（下載包的 <code>assets/permission/</code>）異動後的落差不比異動前多</li>
         <li>若動到個人授權：打開受影響帳號的「帳號功能權限設定」編輯畫面，勾選要與實際授權一致。只看，不按儲存，也不按「確定重設」</li>
       </ul>
     </div>
