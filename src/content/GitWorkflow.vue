@@ -94,8 +94,13 @@ git status --porcelain</pre>
         <h3>4. 驗證合併後版本</h3>
         <div class="grid">
           <div>
-            <p><strong>後端</strong></p>
-            <pre>.\mvnw.cmd compile -DskipTests</pre>
+            <p><strong>後端：手動或 mirror compile 擇一</strong></p>
+            <p>先合併最新 main，再驗證最後待推的版本。同一版本已手動編譯通過，就不重跑 mirror；已有 mirror 成功結果也不用再手動編一次。</p>
+            <p>手動可使用 IDE 的後端專案編譯，或執行：</p>
+            <pre>mvnw.cmd -q -DskipTests compile</pre>
+            <p>需使用隔離副本時，填入環境既有 mirror 腳本的完整路徑：</p>
+            <pre>$VERIFY_SHA = (git rev-parse HEAD).Trim()
+powershell -NoProfile -ExecutionPolicy Bypass -File "&lt;mirror-compile.ps1完整路徑&gt;" -Sha $VERIFY_SHA</pre>
           </div>
           <div>
             <p><strong>前端</strong></p>
@@ -103,6 +108,13 @@ git status --porcelain</pre>
 npm run build:dev</pre>
           </div>
         </div>
+        <ul style="margin-top: 12px;">
+          <li>記錄完整 SHA、編譯方法、成功結果與時間／日誌（有日誌時）；最後的 $DEPLOY_SHA 必須與成功驗證版本一致。</li>
+          <li>使用者明確確認最終版本已手動編譯成功，可採用並標示「使用者確認」，AI 不得冒稱已執行。只有按過按鈕、IDE 沒有紅線或服務仍在運行，不算成功結果。</li>
+          <li>commit 前編過時，須核對提交內容與已編譯原始碼完全一致；編完又修改、合併 main、解衝突或版本不明時，重新擇一驗證，不沿用舊結果。</li>
+          <li>本機後端運行時，手動 compile 也可能改寫 target/classes；應使用 mirror／隔離副本，或由使用者先停止服務，AI 不自行停止服務。</li>
+          <li>不額外要求 clean、測試或 package；失敗或未確認成功時不推送。前端仍依適用的驗證規定執行。</li>
+        </ul>
       </article>
 
       <article class="card" style="margin-bottom: 18px;">

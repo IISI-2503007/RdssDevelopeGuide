@@ -154,11 +154,28 @@ git status --porcelain
 
 ### 3. 驗證合併後版本
 
-後端至少執行：
+後端編譯可擇一，不要求兩次都做（2026-12-15）：
+
+| 方式 | 成功依據 |
+|---|---|
+| 手動 compile（IDE 或 Maven） | 已確認整個後端專案編譯成功，原始碼與最後待推 commit 完全一致 |
+| mirror compile（隔離副本） | 在隔離副本編譯固定 SHA，成功結果指向該待推版本 |
+
+- 先合併最新 main，再驗證最終版本。手動驗證已通過且版本未變，就不重跑 mirror；已有同版本 mirror 成功結果也不用再手動編一次。
+- 手動方式可執行 `mvnw.cmd -q -DskipTests compile`，或使用 IDE 的後端專案編譯並確認成功；只有按過按鈕、沒有紅線或服務仍在運行，不算編譯成功。
+- 記錄完整 commit SHA、方法、成功結果與時間／日誌（有日誌時）；使用者明確確認該最終版本已手動編譯成功可採用，但 AI 必須標示「使用者確認」，不能冒稱自己執行過。
+- commit 前手動編過時，須確認提交原始碼與已編譯內容完全一致；編完又修改、合併 main、解衝突或無法對應版本時，重新擇一驗證。不要沿用合併前的舊結果。
+- 本機後端運行時，手動 compile 也可能改寫 target/classes；使用 mirror／隔離副本，或由使用者先停止服務再編譯，AI 不自行停止服務。
+- 不額外要求 clean、測試或 package；編譯失敗或未確認成功時不推送。
+
+需執行 mirror 時，使用環境既有的編譯腳本；RDSS 共用腳本以 `-Sha` 指定待驗證版本。腳本完整路徑依各人安裝位置填入：
 
 ```powershell
-.\mvnw.cmd compile -DskipTests
+$VERIFY_SHA = (git rev-parse HEAD).Trim()
+powershell -NoProfile -ExecutionPolicy Bypass -File "<mirror-compile.ps1完整路徑>" -Sha $VERIFY_SHA
 ```
+
+後續固定的 `$DEPLOY_SHA` 必須與這次成功驗證的版本一致。這項擇一規則只調整後端編譯方式，前端仍遵守其適用的驗證規定。
 
 前端至少執行：
 
