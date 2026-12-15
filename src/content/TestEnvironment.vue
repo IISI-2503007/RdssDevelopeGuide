@@ -87,6 +87,38 @@
         <li>板橋 UAT（<code>rdss_n</code>）目前的資料雖然也是 11/4，但平常有人在上面測，直接備份出去不算乾淨備份；11/4 的乾淨備份要照下一段第 1～6 步做一份。</li>
         <li>國民年金要用上半年的資料；出境不受資料日期影響，這一輪排在 12/9 那一份。</li>
       </ul>
+      <p style="margin: 16px 0 8px;"><strong>這一輪各日期的乾淨備份進度</strong>（狀態更新到 2026-12-14；規則是要用的前一個工作天做好）：</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th style="width: 56px;">順序</th><th>資料日期</th><th>在哪個資料庫做</th><th>哪天要用</th><th>最晚哪天做好</th><th>狀態</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>6/20</td><td><code>rdss_0620</code></td><td>12/11、12/14 上午</td><td>12/11</td><td><strong>完成</strong></td></tr>
+            <tr><td>2</td><td>11/4</td><td>借用</td><td>12/14 下午</td><td>12/14 上午</td><td><strong>完成</strong></td></tr>
+            <tr><td>3</td><td>4/15</td><td><code>rdss_0415</code></td><td>12/15、12/16</td><td>12/14</td><td>還沒完成</td></tr>
+            <tr><td>4</td><td>12/9</td><td>借用</td><td>12/21</td><td>12/18</td><td>還沒完成</td></tr>
+            <tr><td>5</td><td>1/1</td><td><code>rdss_0101</code></td><td>12/21</td><td>12/18</td><td>還沒完成</td></tr>
+            <tr><td>6</td><td>9/24</td><td><code>rdss_0924</code></td><td>這一輪沒有排</td><td>不急</td><td>還沒完成</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-bottom: 8px;"><strong>板橋四組日期資料庫現在的內容是怎麼來的</strong>（2026-12-15 查板橋資料庫主機的還原紀錄）：</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th>資料庫</th><th>資料日期</th><th>還原的備份檔是哪天備份的</th><th>哪天還原的</th></tr></thead>
+          <tbody>
+            <tr><td><code>rdss_0101</code></td><td>1/1</td><td>2026-10-12</td><td>2026-11-30</td></tr>
+            <tr><td><code>rdss_0415</code></td><td>4/15</td><td>2026-11-02</td><td>2026-11-30</td></tr>
+            <tr><td><code>rdss_0620</code></td><td>6/20</td><td>2026-11-02</td><td>2026-11-30；2026-12-11 14:20 用同一份重新還原</td></tr>
+            <tr><td><code>rdss_0924</code></td><td>9/24</td><td>2026-10-05</td><td>2026-11-30</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul style="padding-left: 20px; line-height: 1.9;">
+        <li>四組都是整個資料庫還原一份備份檔。還原之後，資料表結構與資料庫內的帳號權限都回到備份當時，所以下一段第 1 步要補這兩件事。</li>
+        <li>板橋資料庫主機上沒有 11/4、12/9 專用的資料庫。這兩個日期是借用現有資料庫做出乾淨備份，備份完就還回去，所以在板橋找不到一個固定的資料庫可以對照。</li>
+        <li><strong>兩個環境的資料對不起來時，先確認對照的是不是同一個資料日期。</strong>資服司 UAT 現在是哪一天的資料，看最近一次回傳的「資服司還原確認表」。板橋 SIT（<code>rdss</code>）不是任何一個日期的乾淨資料，四組日期資料庫各自是上表的日期。日期不同，筆數與內容本來就不一樣，不能拿來判斷資服司的資料有沒有少。</li>
+        <li>確定是同一個日期還對不起來，請 SE 在資服司跑唯讀查詢（只回筆數），跟板橋同一個日期的資料庫或那一份乾淨備份的驗收結果比。資服司環境的查詢與執行一律找 SE，不找 DBA。</li>
+      </ul>
     </div>
 
     <div style="margin-bottom: 32px;">
