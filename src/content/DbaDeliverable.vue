@@ -31,13 +31,14 @@
         <table>
           <thead><tr><th style="width: 180px;">項目</th><th>規則</th></tr></thead>
           <tbody>
-            <tr><td>版號格式</td><td><code>18T-YYYYMMDD-NN</code>：更新那天的日期＋當天第幾版（從 01 起）。例：<code>18T-20261216-01</code></td></tr>
+            <tr><td>版號格式</td><td>流水號 <code>v1</code>、<code>v2</code>、<code>v3</code>…，每更新一次加 1，數字越大越新。同一天改兩次就是兩個號碼。哪一版是哪天、因為哪一包，查 <code>CHANGELOG.md</code></td></tr>
             <tr><td>誰給版號</td><td>負責人。通知 DBA 時一起給，接續 <code>CHANGELOG.md</code> 最後一個版號</td></tr>
-            <tr><td>第一個版號</td><td><code>18T-20261216-01</code>。在這之前沒有版號的 18 張表備份與日期乾淨備份，一律當舊版</td></tr>
-            <tr><td>DBA 的 18 張表備份檔</td><td>檔名開頭放版號：<code>18T-20261216-01_rdss_18張表</code>＋原副檔名</td></tr>
-            <tr><td>日期乾淨備份檔</td><td><code>&lt;資料日期 6 碼&gt;_乾淨備份_&lt;18 張表版號&gt;_&lt;備份時間 YYYYMMDDHHMM&gt;</code>＋原副檔名。例：<code>260620_乾淨備份_18T-20261216-01_202612171030.bak</code></td></tr>
-            <tr><td>我方交付包 zip</td><td>檔名不變（<code>&lt;YYYYMMDD&gt;_DBA_&lt;案名&gt;包.zip</code>）。改到 18 張表的包，執行單「備註」寫一行「執行後 18 張表版號：<code>18T-…</code>」</td></tr>
+            <tr><td>第一個版號</td><td><code>v1</code>（2026-12-16，PERM-20261216-001）。在這之前沒有版號的 18 張表備份與日期乾淨備份，一律當舊版</td></tr>
+            <tr><td>DBA 的 18 張表備份檔</td><td>檔名放版號：<code>18張表_v1</code>＋原副檔名</td></tr>
+            <tr><td>日期乾淨備份檔</td><td><code>&lt;資料日期 6 碼&gt;_乾淨備份_&lt;版號&gt;</code>＋原副檔名。例：<code>260620_乾淨備份_v1.bak</code></td></tr>
+            <tr><td>我方交付包 zip</td><td>檔名不變（<code>&lt;YYYYMMDD&gt;_DBA_&lt;案名&gt;包.zip</code>）。改到 18 張表的包，執行單「備註」寫一行「執行後 18 張表版號：<code>v…</code>」</td></tr>
             <tr><td>我方紀錄</td><td><code>CHANGELOG.md</code> 每一版記一筆：版號、因為哪一包、DBA 備份的日期時間、DBA 哪天通知 SE</td></tr>
+            <tr><td>版號在哪裡看得到</td><td>只在備份檔名與 DBA 的通知；還原進資料庫後，資料庫裡沒有版號。實際核對靠驗收查詢：SE 第 10 步的 29 項要與 DBA 記的數字相同，還原到舊版時權限、角色那幾項會對不上</td></tr>
           </tbody>
         </table>
       </div>
@@ -52,15 +53,15 @@
       <p style="margin-bottom: 16px;">DBA 不用知道測試什麼時候開始：觸發點是 SE 來要備份，SE 從第 3 步知道舊備份不能再用。</p>
       <p style="margin-bottom: 8px;"><strong>給 DBA 的制式訊息</strong>（把 <code>【】</code> 換成這次的內容，附上交付包 zip 一起傳）</p>
       <pre v-pre style="margin: 0 0 8px; white-space: pre-wrap;"><code>附上 【交付包編號】 的交付包。這包已經在板橋 SIT 執行完，結果寫在執行單裡。其他板橋環境：【照執行單環境表執行／不用跑】。
-這次改到 【表名】，它是 18 張不覆蓋表之一。板橋 SIT 的 18 張表從今天起是新版本，版號 【18T-YYYYMMDD-NN】。
+這次改到 【表名】，它是 18 張不覆蓋表之一。板橋 SIT 的 18 張表從今天起是新版本，版號 【v數字】。
 
 麻煩你現在先做三件事：
-1. 把板橋 SIT rdss 的 18 張表備份一份，檔名開頭放版號 【18T-YYYYMMDD-NN】。
+1. 把板橋 SIT rdss 的 18 張表備份一份，檔名放版號 【v數字】。
 2. 在 rdss 跑一次驗收查詢，把第 02～09 項、第 11～19 項的數字跟版號記在一起。
-3. 通知 SE：18 張表最新版號是 【18T-YYYYMMDD-NN】；檔名不是這個版號的備份都是舊版，不要再還原；下次要換資料或要重來，先跟你要備份。
+3. 通知 SE：18 張表最新版號是 【v數字】；檔名不是這個版號的備份都是舊版，不要再還原；下次要換資料或要重來，先跟你要備份。
 
 之後 SE 跟你要備份時：
-4. 看那份乾淨備份檔名裡的版號。不是 【18T-YYYYMMDD-NN】，就照流程重做第 2～6 步，用新版號命名後再交給 SE。
+4. 看那份乾淨備份檔名裡的版號。不是 【v數字】，就照流程重做第 2～6 步，用新版號命名後再交給 SE。
 
 第 1～3 件做好跟我說：版號、備份的日期時間、檔案放在哪、哪一天通知了 SE。</code></pre>
     </div>
