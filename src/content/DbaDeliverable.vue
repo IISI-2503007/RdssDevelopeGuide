@@ -53,7 +53,7 @@
       <p style="margin-bottom: 16px;">DBA 不用知道測試什麼時候開始：觸發點是 SE 來要備份，SE 從第 3 步知道舊備份不能再用。</p>
       <p style="margin-bottom: 8px;"><strong>給 DBA 的制式訊息</strong>（把 <code>【】</code> 換成這次的內容，附上交付包 zip 一起傳）</p>
       <pre v-pre style="margin: 0 0 8px; white-space: pre-wrap;"><code>附上 【交付包編號】 的交付包。這包已經在板橋 SIT 執行完，結果寫在執行單裡。其他板橋環境：【照執行單環境表執行／不用跑】。
-這次改到 【表名】，它是 18 張不覆蓋表之一。板橋 SIT 的 18 張表從今天起是新版本，版號 【v數字】。
+這次改到 【資料表英文名稱（中文說明），例：RDSYS_USER_TO_RXLE（角色表）】，它是 18 張不覆蓋表之一。板橋 SIT 的 18 張表從今天起是新版本，版號 【v數字】。
 
 麻煩你現在先做三件事：
 1. 把板橋 SIT rdss 的 18 張表備份一份，檔名放版號 【v數字】。
