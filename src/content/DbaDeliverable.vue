@@ -10,7 +10,7 @@
           <li>PG 依本章做出交付包（一個 zip），先在板橋 SIT 試跑（<code>@Apply=0</code>，不寫入），並對過本章最後的「交付前檢查清單」。</li>
           <li>看目標表決定誰在板橋 SIT 執行、包交給誰：
             <ul style="margin: 4px 0; padding-left: 20px; list-style: disc;">
-              <li><strong>在 18 張不覆蓋表</strong>：<strong>PG 自己</strong>在板橋 SIT 執行（試跑 → <code>@Apply=1</code> → 驗證），結果寫進執行單，再把包交給 <strong>alvis.wu</strong> 覆核（不在時交 SA）。alvis.wu 覆核後通知 DBA 同步其他板橋環境，並請 DBA 把板橋 SIT 的 18 張表備份一次當最新版本（2026-12-11 起，見第 17 章）。</li>
+              <li><strong>在 18 張不覆蓋表</strong>：<strong>PG 自己</strong>在板橋 SIT 執行（試跑 → <code>@Apply=1</code> → 驗證），結果寫進執行單，再把包交給 <strong>alvis.wu</strong> 覆核（不在時交 SA）。alvis.wu 覆核後通知 DBA 同步其他板橋環境，並給一個新的 18 張表版號，請 DBA 把板橋 SIT 的 18 張表備份一次當最新版本（2026-12-11 起；版號 2026-12-16 起，見下一段）。</li>
               <li><strong>其他</strong>（一般資料表的修正、改資料表結構）：PG 只試跑，不寫入。包交給 <strong>DBA</strong>，同一則訊息副本給 alvis.wu（不在時副本給 SA）。DBA 執行板橋環境，含板橋 SIT。</li>
               <li>PG 可以自己在板橋 SIT 寫入的只有不覆蓋表。同一個任務同時改到兩種表時，分成兩包。</li>
             </ul>
@@ -21,6 +21,48 @@
         </ol>
       </article>
       <p class="muted" style="margin-top: 12px; font-size: 0.9rem;">前端、後端 PG 都適用。權限表（RDSYS_PERMISSION*）的異動內容怎麼寫另依第 11、13 章，交付包格式同本章。</p>
+    </div>
+
+    <!-- 18 張表版號 -->
+    <div style="margin-bottom: 32px;">
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">18 張不覆蓋表的版號（2026-12-16 起）</h3>
+      <p style="margin-bottom: 12px;">板橋 SIT（資料庫 <code>rdss</code>）的 18 張不覆蓋表是各環境補表的基準。每更新一次就給一個版號，負責人、DBA、SE 都用版號溝通，不說「最新的那份」。</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th style="width: 180px;">項目</th><th>規則</th></tr></thead>
+          <tbody>
+            <tr><td>版號格式</td><td><code>18T-YYYYMMDD-NN</code>：更新那天的日期＋當天第幾版（從 01 起）。例：<code>18T-20261216-01</code></td></tr>
+            <tr><td>誰給版號</td><td>負責人。通知 DBA 時一起給，接續 <code>CHANGELOG.md</code> 最後一個版號</td></tr>
+            <tr><td>第一個版號</td><td><code>18T-20261216-01</code>。在這之前沒有版號的 18 張表備份與日期乾淨備份，一律當舊版</td></tr>
+            <tr><td>DBA 的 18 張表備份檔</td><td>檔名開頭放版號：<code>18T-20261216-01_rdss_18張表</code>＋原副檔名</td></tr>
+            <tr><td>日期乾淨備份檔</td><td><code>&lt;資料日期 6 碼&gt;_乾淨備份_&lt;18 張表版號&gt;_&lt;備份時間 YYYYMMDDHHMM&gt;</code>＋原副檔名。例：<code>260620_乾淨備份_18T-20261216-01_202612171030.bak</code></td></tr>
+            <tr><td>我方交付包 zip</td><td>檔名不變（<code>&lt;YYYYMMDD&gt;_DBA_&lt;案名&gt;包.zip</code>）。改到 18 張表的包，執行單「備註」寫一行「執行後 18 張表版號：<code>18T-…</code>」</td></tr>
+            <tr><td>我方紀錄</td><td><code>CHANGELOG.md</code> 每一版記一筆：版號、因為哪一包、DBA 備份的日期時間、DBA 哪天通知 SE</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-bottom: 8px;"><strong>有更新時的順序</strong></p>
+      <ol style="padding-left: 20px; line-height: 1.9; list-style: decimal; margin-bottom: 12px;">
+        <li>負責人用下面的制式訊息通知 DBA，訊息裡給版號，附上交付包。</li>
+        <li>DBA 備份板橋 SIT 的 18 張表，檔名放版號；在 <code>rdss</code> 跑驗收查詢（「測試環境」頁），把第 02～09 項、第 11～19 項的數字跟版號記在一起。</li>
+        <li>DBA 當天通知 SE：最新版號是哪一個；SE 手上檔名不是這個版號的備份都是舊版，不再還原；下次要換資料或測到一半要重來，先跟 DBA 要備份。</li>
+        <li>DBA 回覆負責人：版號、備份日期時間、檔案位置、哪天通知 SE。負責人記進 <code>CHANGELOG.md</code>。</li>
+        <li>之後 SE 跟 DBA 要某個日期的備份時，DBA 看那份乾淨備份檔名裡的版號。不是最新版號，就重做「測試環境」頁第 2～6 步，用最新版號命名新的備份再交給 SE。</li>
+      </ol>
+      <p style="margin-bottom: 16px;">DBA 不用知道測試什麼時候開始：觸發點是 SE 來要備份，SE 從第 3 步知道舊備份不能再用。</p>
+      <p style="margin-bottom: 8px;"><strong>給 DBA 的制式訊息</strong>（把 <code>【】</code> 換成這次的內容，附上交付包 zip 一起傳）</p>
+      <pre v-pre style="margin: 0 0 8px; white-space: pre-wrap;"><code>附上 【交付包編號】 的交付包。這包已經在板橋 SIT 執行完，結果寫在執行單裡。其他板橋環境：【照執行單環境表執行／不用跑】。
+這次改到 【表名】，它是 18 張不覆蓋表之一。板橋 SIT 的 18 張表從今天起是新版本，版號 【18T-YYYYMMDD-NN】。
+
+麻煩你現在先做三件事：
+1. 把板橋 SIT rdss 的 18 張表備份一份，檔名開頭放版號 【18T-YYYYMMDD-NN】。
+2. 在 rdss 跑一次驗收查詢，把第 02～09 項、第 11～19 項的數字跟版號記在一起。
+3. 通知 SE：18 張表最新版號是 【18T-YYYYMMDD-NN】；檔名不是這個版號的備份都是舊版，不要再還原；下次要換資料或要重來，先跟你要備份。
+
+之後 SE 跟你要備份時：
+4. 看那份乾淨備份檔名裡的版號。不是 【18T-YYYYMMDD-NN】，就照流程重做第 2～6 步，用新版號命名後再交給 SE。
+
+第 1～3 件做好跟我說：版號、備份的日期時間、檔案放在哪、哪一天通知了 SE。</code></pre>
     </div>
 
     <!-- 分類 -->
