@@ -152,7 +152,7 @@
           <thead><tr><th style="width: 48px;">步驟</th><th style="width: 90px;">誰做</th><th>做什麼</th><th>怎麼確認做完</th></tr></thead>
           <tbody>
             <tr><td>7</td><td>SE</td><td>在資服司還原這份備份</td><td>備份檔的時間等於 DBA 給的備份時間（同一個日期可能留有較舊的備份檔）；檔名裡的 18 張表版號等於 DBA 通知的最新版號</td></tr>
-            <tr><td>8</td><td>SE</td><td><strong>不執行「先清空固化18張表.sql」，不回填任何表，系統設定不整張換掉</strong></td><td>驗收查詢結果與 DBA 的相同，就代表沒有動過</td></tr>
+            <tr><td>8</td><td>SE</td><td><strong>不執行「先清空固化18張表.sql」，不回填任何表，系統設定不整張換掉</strong>。DBA 的 <code>18張表_v1.sql</code> 這類檔案也不執行：<code>.bak</code> 裡的 18 張表已經是同一版</td><td>驗收查詢結果與 DBA 的相同，就代表沒有動過</td></tr>
             <tr><td>9</td><td>SE</td><td>重啟後端</td><td>後端啟動時間晚於還原時間</td></tr>
             <tr><td>10</td><td>SE</td><td>在資服司跑同一支「驗收查詢」</td><td><strong>29 項與 DBA 第 5 步的結果逐項相同</strong>（第 01 項資料庫名稱除外）</td></tr>
             <tr><td>11</td><td>SE</td><td>用一個管理帳號、一個單位帳號登入</td><td>兩個都進得去，選單有出來</td></tr>

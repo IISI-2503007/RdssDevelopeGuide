@@ -34,7 +34,10 @@
             <tr><td>版號格式</td><td>流水號 <code>v1</code>、<code>v2</code>、<code>v3</code>…，每更新一次加 1，數字越大越新。同一天改兩次就是兩個號碼。哪一版是哪天、因為哪一包，查 <code>CHANGELOG.md</code></td></tr>
             <tr><td>誰給版號</td><td>負責人。通知 DBA 時一起給，接續 <code>CHANGELOG.md</code> 最後一個版號</td></tr>
             <tr><td>第一個版號</td><td><code>v1</code>（2026-12-16，PERM-20261216-001）。在這之前沒有版號的 18 張表備份與日期乾淨備份，一律當舊版</td></tr>
-            <tr><td>DBA 的 18 張表備份檔</td><td>檔名放版號：<code>18張表_v1</code>＋原副檔名</td></tr>
+            <tr><td>DBA 的 18 張表備份檔</td><td>檔名放版號：<code>18張表_v1</code>＋原副檔名（例：<code>18張表_v1.sql</code>）</td></tr>
+            <tr><td>18 張表備份放哪</td><td>DBA 的 OneDrive「MSSQL &gt; 固化處理 &gt; 固化&lt;月日&gt;」，資料夾用備份那天的日期，檔名用版號。例：<code>固化1216\18張表_v1.sql</code>。連結向 DBA 或負責人索取，不寫在規範</td></tr>
+            <tr><td>18 張表備份誰用</td><td><strong>只有 DBA 用</strong>：做日期乾淨備份的第 2 步、板橋 SIT 要還原時。SE 不用這個檔，還原 <code>.bak</code> 之後不執行它（「測試環境」頁第 8 步：不回填任何表）。乾淨備份裡的 18 張表已經是同一版</td></tr>
+            <tr><td>日期乾淨備份放哪</td><td>待 DBA 回覆後補</td></tr>
             <tr><td>日期乾淨備份檔</td><td><code>&lt;資料日期 6 碼&gt;_乾淨備份_&lt;版號&gt;</code>＋原副檔名。例：<code>260620_乾淨備份_v1.bak</code></td></tr>
             <tr><td>我方交付包 zip</td><td>檔名不變（<code>&lt;YYYYMMDD&gt;_DBA_&lt;案名&gt;包.zip</code>）。改到 18 張表的包，執行單「備註」寫一行「執行後 18 張表版號：<code>v…</code>」</td></tr>
             <tr><td>我方紀錄</td><td><code>CHANGELOG.md</code> 每一版記一筆：版號、因為哪一包、DBA 備份的日期時間、DBA 哪天通知 SE</td></tr>
