@@ -18,7 +18,7 @@
 
 ---
 
-## 目前章節順序（2026-12-15）
+## 目前章節順序（2026-12-17）
 
 | 順序 | id | 標題 | 元件 |
 | --- | --- | --- | --- |
@@ -38,16 +38,16 @@
 | 14 | `section-14` | 地端啟動與環境 DB 切換 | LocalEnvironment.vue |
 | 15 | `section-15` | Git 上板流程 | GitWorkflow.vue |
 | 16 | `section-16` | 錯誤代碼與例外日誌 | ErrorCodeLogging.vue |
-| 17 | `section-17` | SIT 資料匯入不覆蓋表（🔒 protected，無對應 .md） | NoOverwriteTables.vue |
+| 17 | `section-17` | SIT 資料匯入不覆蓋表（僅網站顯示，無對應 .md） | NoOverwriteTables.vue |
 | 18 | `section-18` | Jira 問題單建單與狀態流程 | JiraTicketRules.vue |
 | 19 | `section-19` | 異動紀錄功能代碼 | AuditLogFuncCode.vue |
-| 20 | `section-20` | DBA 交付包（🔒 protected；範本在 `src/docs/assets/dba-package/`） | DbaDeliverable.vue |
-| 21 | `section-21` | 權限問題排查與處理（🔒 protected；頁面內容直接取自 `src/docs/21-權限問題排查.md`，只改 md） | PermissionTroubleshoot.vue |
-| 22 | `section-22` | 簽章與憑證（🔒 protected；頁面內容直接取自 `src/docs/22-簽章與憑證.md`，只改 md） | SignatureCert.vue |
+| 20 | `section-20` | DBA 交付包（範本在 `src/docs/assets/dba-package/`） | DbaDeliverable.vue |
+| 21 | `section-21` | 權限問題排查與處理（頁面內容直接取自 `src/docs/21-權限問題排查.md`，只改 md） | PermissionTroubleshoot.vue |
+| 22 | `section-22` | 簽章與憑證（頁面內容直接取自 `src/docs/22-簽章與憑證.md`，只改 md） | SignatureCert.vue |
 | **23（倒數第二）** | `appendix` | **測試環境** ⚠️ | TestEnvironment.vue |
 | **24（最後）** | `section-last` | **測試帳號** ⚠️ | TestAccounts.vue |
 
-🔒 上鎖章節（2026-12-15）：10、11、13、14、16、17、18、19、20、21、22、23、24。`Home.vue` 的 sections 標 `protected: true`；有對應 md 的章，`src/utils/downloadDocs.js` 的項目也要標 `protected: true`（未解鎖時「下載規範MD檔」不打包）。新增含主機 IP、資料庫名、帳號、人名、權限表內容的章節，比照上鎖。
+2026-12-17 起全站改為 `App.vue` 入口統一輸入密碼，取消章節 `protected` 標記與單元驗證。下載固定包含清單中的全部 MD 與附件；僅網站顯示、沒有對應 MD 的章節不另外產出下載檔。章節順序維持上表。
 
 ---
 
@@ -56,7 +56,7 @@
 1. 在 `src/views/Home.vue` 的 `sections` 陣列中，將新章節**插入到「測試環境」的上方**。
 2. 更新上方表格的順序紀錄。
 3. 若新章節有對應 Markdown 文件，同步在 `src/utils/downloadDocs.js` 加入匯入與清單項目。
-4. 更新 `Home.vue` header 的「最後編輯日期」。
+4. 更新 `src/utils/downloadDocs.js` 的 `guideVersion`（首頁與下載包共用的「最後編輯日期」）。
 
 ---
 

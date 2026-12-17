@@ -6,10 +6,10 @@
 
 ## ⚠️ 規則 1：改任何規範內容，必須更新「最後編輯日期」
 
-位置：`src/views/Home.vue` header
+日期來源：`src/utils/downloadDocs.js` 的 `guideVersion`，`src/views/Home.vue` header 與下載包共用。
 
 ```html
-<span class="text-xs sm:text-sm text-gray-500">最後編輯日期：YYYY-MM-DD</span>
+<span class="text-xs sm:text-sm text-gray-500">最後編輯日期：{{ guideVersion }}</span>
 ```
 
 **這是全站共用欄位**，PG 靠它判斷手上的規範是不是最新版。忘記更新的後果是：規範已改但看的人以為沒變，繼續照舊做法施工。
@@ -64,10 +64,11 @@ npm run build
 
 ## 規則 4：機敏值不寫進 `src/docs/`
 
-`src/docs/*.md` 與 `src/docs/assets/` 屬 repo 原始檔，**不受網站密碼保護**（`PasswordGate` 只擋畫面）。
+`src/App.vue` 使用 `PasswordGate` 統一驗證站台入口，通過才掛載規範首頁與下載按鈕。驗證狀態只保留在目前頁面記憶體，重新整理需再輸入；不得從瀏覽器儲存值直接恢復驗證。
 
-- 需要保護的內容放 `src/content/*.vue`，並在 `Home.vue` 的 sections 標 `protected: true`（現行做法見「測試環境」「測試帳號」兩章，兩者刻意沒有對應 `.md`）
-- 上鎖但保留 `.md` 的章節（2026-12-03 起：10、11、13、14、16、18、19、20；2026-12-15 加 21、22），`src/utils/downloadDocs.js` 對應項目要標 `protected: true`，未解鎖時「下載規範MD檔」不打包。這只擋站台；本 repo 在 GitHub 是公開的，`src/docs/` 與 `src/content/` 的原始檔任何人都讀得到
+- **2026-12-17 使用者決議：取消各單元密碼提示及 `protected` 標記，不再依解鎖狀態過濾下載。** `src/utils/downloadDocs.js` 的 `docs`、`assets` 清單固定全部收錄；新增 MD 或附件時同步加入清單，不能另加章節解鎖條件。
+- 「測試環境」「測試帳號」等只有網站內容、沒有對應 MD 的章節仍只在站台呈現，不因入口驗證改動而另外產出檔案。
+- `src/docs/*.md` 與 `src/docs/assets/` 屬 repo 原始檔；入口驗證只控制網站畫面，並不保護公開 GitHub repo 的原始檔。機敏值不寫進 MD 或範本。
 - 範本類檔案一律去識別化：實際值改成 `<...>` 佔位符，並在檔內說明「去哪裡取值」
 
 ---

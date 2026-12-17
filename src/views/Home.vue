@@ -130,18 +130,9 @@
             <template #header>
               <div class="flex items-center justify-between w-full">
                 <span class="text-lg md:text-xl lg:text-2xl font-bold">{{ section.title }}</span>
-                <span
-                  v-if="section.protected && !isProtectedUnlocked"
-                  style="font-size:1rem;margin-right:8px;opacity:0.55;"
-                  title="需要密碼"
-                >🔒</span>
               </div>
             </template>
-            <PasswordGate
-              v-if="section.protected && !isProtectedUnlocked"
-              @unlock="handleUnlock"
-            />
-            <component v-else :is="section.component" />
+            <component :is="section.component" />
           </n-collapse-item>
         </n-collapse>
 
@@ -159,27 +150,13 @@ import { defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref } from 
 import { NCollapse, NCollapseItem } from 'naive-ui'
 import { downloadAllDocs, guideVersion } from '@/utils/downloadDocs'
 import { isDark, toggleTheme } from '@/utils/theme'
-import PasswordGate from '@/content/PasswordGate.vue'
 
 const isDownloading = ref(false)
-
-// ── Protected section auth ─────────────────────────────────────────────
-const _pk = '_p'
-const isProtectedUnlocked = ref(false)
-
-function handleUnlock(token) {
-  isProtectedUnlocked.value = true
-  localStorage.setItem(_pk, token)
-}
-
-// Named reference so it can be properly removed from beforeunload
-const _clearAuth = () => localStorage.removeItem(_pk)
-// ───────────────────────────────────────────────────────────────────────
 
 const handleDownload = async () => {
   isDownloading.value = true
   try {
-    await downloadAllDocs({ includeProtected: isProtectedUnlocked.value })
+    await downloadAllDocs()
   } finally {
     isDownloading.value = false
   }
@@ -195,22 +172,22 @@ const sections = [
   { id: 'section-7', title: '7. 上傳格式', component: defineAsyncComponent(() => import('@/content/UploadFormat.vue')) },
   { id: 'section-8', title: '8. 下載格式', component: defineAsyncComponent(() => import('@/content/DownloadFormat.vue')) },
   { id: 'section-9', title: '9. 下拉選單 API (待討論)', component: defineAsyncComponent(() => import('@/content/DropdownApi.vue')) },
-  { id: 'section-10', title: '10. Graph API 寄信', component: defineAsyncComponent(() => import('@/content/GraphMailSpec.vue')), protected: true },
-  { id: 'section-11', title: '11. 頁面權限', component: defineAsyncComponent(() => import('@/content/PagePermission.vue')), protected: true },
+  { id: 'section-10', title: '10. Graph API 寄信', component: defineAsyncComponent(() => import('@/content/GraphMailSpec.vue')) },
+  { id: 'section-11', title: '11. 頁面權限', component: defineAsyncComponent(() => import('@/content/PagePermission.vue')) },
   { id: 'section-12', title: '12. Fortify 掃描規則', component: defineAsyncComponent(() => import('@/content/FortifyRules.vue')) },
-  { id: 'section-13', title: '13. 權限模型與最大管理員規範', component: defineAsyncComponent(() => import('@/content/PermissionModel.vue')), protected: true },
-  { id: 'section-14', title: '14. 地端啟動與環境 DB 切換', component: defineAsyncComponent(() => import('@/content/LocalEnvironment.vue')), protected: true },
+  { id: 'section-13', title: '13. 權限模型與最大管理員規範', component: defineAsyncComponent(() => import('@/content/PermissionModel.vue')) },
+  { id: 'section-14', title: '14. 地端啟動與環境 DB 切換', component: defineAsyncComponent(() => import('@/content/LocalEnvironment.vue')) },
   { id: 'section-15', title: '15. Git 上板流程', component: defineAsyncComponent(() => import('@/content/GitWorkflow.vue')) },
-  { id: 'section-16', title: '16. 錯誤代碼與例外日誌', component: defineAsyncComponent(() => import('@/content/ErrorCodeLogging.vue')), protected: true },
-  { id: 'section-17', title: '17. SIT 資料匯入不覆蓋表', component: defineAsyncComponent(() => import('@/content/NoOverwriteTables.vue')), protected: true },
-  { id: 'section-18', title: '18. Jira 問題單建單與狀態流程', component: defineAsyncComponent(() => import('@/content/JiraTicketRules.vue')), protected: true },
-  { id: 'section-19', title: '19. 異動紀錄功能代碼', component: defineAsyncComponent(() => import('@/content/AuditLogFuncCode.vue')), protected: true },
+  { id: 'section-16', title: '16. 錯誤代碼與例外日誌', component: defineAsyncComponent(() => import('@/content/ErrorCodeLogging.vue')) },
+  { id: 'section-17', title: '17. SIT 資料匯入不覆蓋表', component: defineAsyncComponent(() => import('@/content/NoOverwriteTables.vue')) },
+  { id: 'section-18', title: '18. Jira 問題單建單與狀態流程', component: defineAsyncComponent(() => import('@/content/JiraTicketRules.vue')) },
+  { id: 'section-19', title: '19. 異動紀錄功能代碼', component: defineAsyncComponent(() => import('@/content/AuditLogFuncCode.vue')) },
   // ⚠️ 規則：測試環境與測試帳號永遠排在最後兩項，新增規範請插在它們上方。詳見 _dev-notes/_SECTION_ORDER_RULE.md
-  { id: 'section-20', title: '20. DBA 交付包', component: defineAsyncComponent(() => import('@/content/DbaDeliverable.vue')), protected: true },
-  { id: 'section-21', title: '21. 權限問題排查與處理', component: defineAsyncComponent(() => import('@/content/PermissionTroubleshoot.vue')), protected: true },
-  { id: 'section-22', title: '22. 簽章與憑證', component: defineAsyncComponent(() => import('@/content/SignatureCert.vue')), protected: true },
-  { id: 'appendix', title: '23. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')), protected: true },
-  { id: 'section-last', title: '24. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')), protected: true }
+  { id: 'section-20', title: '20. DBA 交付包', component: defineAsyncComponent(() => import('@/content/DbaDeliverable.vue')) },
+  { id: 'section-21', title: '21. 權限問題排查與處理', component: defineAsyncComponent(() => import('@/content/PermissionTroubleshoot.vue')) },
+  { id: 'section-22', title: '22. 簽章與憑證', component: defineAsyncComponent(() => import('@/content/SignatureCert.vue')) },
+  { id: 'appendix', title: '23. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')) },
+  { id: 'section-last', title: '24. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')) }
 ]
 
 const activeSection = ref(sections[0]?.id || '')
@@ -317,13 +294,6 @@ onMounted(() => {
     if (ids.length) nextTick(() => scrollToSection(ids[0]))
   }
 
-  // Restore auth if still within the same browser session (not yet refreshed)
-  const _stored = localStorage.getItem(_pk)
-  if (_stored && /^[0-9a-f]{16}$/.test(_stored)) {
-    isProtectedUnlocked.value = true
-  }
-  // Clear auth on page unload — refresh 重置保護狀態
-  window.addEventListener('beforeunload', _clearAuth)
 })
 
 onBeforeUnmount(() => {
@@ -336,7 +306,6 @@ onBeforeUnmount(() => {
     rafId = null
   }
   clearTimeout(scrollbarTimer)
-  window.removeEventListener('beforeunload', _clearAuth)
 })
 </script>
 

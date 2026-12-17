@@ -9,8 +9,8 @@
             <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
           </svg>
         </div>
-        <h3 style="font-size:1.15rem;font-weight:700;color:var(--c-text-slate-700);margin:0 0 6px;">此章節受保護</h3>
-        <p style="color:var(--c-text-slate-500);font-size:0.9rem;margin:0;">請輸入密碼以檢視內容</p>
+        <h1 style="font-size:1.15rem;font-weight:700;color:var(--c-text-slate-700);margin:0 0 6px;">RDSS 前後端協作規範</h1>
+        <p style="color:var(--c-text-slate-500);font-size:0.9rem;margin:0;">請輸入密碼以進入規範站台</p>
       </div>
 
       <!-- Password form -->
@@ -19,6 +19,8 @@
           ref="inputRef"
           v-model="pwd"
           type="password"
+          aria-label="站台密碼"
+          :aria-invalid="hasError"
           placeholder="請輸入密碼"
           autocomplete="new-password"
           :style="{
@@ -39,7 +41,7 @@
           style="padding:10px;background:var(--c-bg-indigo-600);color:var(--c-text-white);border:none;border-radius:8px;font-size:0.95rem;font-weight:600;cursor:pointer;transition:background 0.2s;opacity:1;"
           :style="{ opacity: (isChecking || !pwd.trim()) ? '0.55' : '1', cursor: (isChecking || !pwd.trim()) ? 'not-allowed' : 'pointer' }"
         >
-          {{ isChecking ? '驗證中…' : '解鎖' }}
+          {{ isChecking ? '驗證中…' : '進入站台' }}
         </button>
         <p v-if="hasError" style="color:var(--c-text-red-500);font-size:0.875rem;margin:2px 0 0;text-align:center;">
           密碼錯誤，請重試
@@ -87,7 +89,7 @@ const handleSubmit = async () => {
   try {
     const h = await _digest(pwd.value)
     if (h === _k.join('')) {
-      emit('unlock', h.slice(0, 16))
+      emit('unlock')
     } else {
       hasError.value = true
     }
