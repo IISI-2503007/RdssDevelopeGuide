@@ -124,13 +124,13 @@
     </div>
 
     <div style="margin-bottom: 32px;">
-      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">資服司換資料流程與檢核表（2026-12-11 起）</h3>
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">資服司換資料流程與檢核表（2026-12-11 起；2026-12-17 開會改成 SE 自己套固化清單）</h3>
       <article class="card" style="margin-bottom: 16px; background: var(--c-bg-amber-100); border-color: var(--c-border-amber-400);">
-        <p style="margin: 0 0 8px; color: var(--c-text-amber-800);"><strong>📌 適用範圍：只適用「板橋做好的日期副本，整個資料庫備份後交給 SE 還原」這一種給資料的方式。</strong></p>
+        <p style="margin: 0 0 8px; color: var(--c-text-amber-800);"><strong>📌 適用範圍：SE 從 DBA 的 OneDrive 拿「日期乾淨備份」和「最新版固化清單」，在資服司正式環境還原、套用這一種給資料的方式。</strong>要在哪個資服司環境做，由 SE 判斷。</p>
         <p style="margin: 0; color: var(--c-text-amber-800);">改用別的方式時（例如在資服司自己倒資料、只搬部分資料表、用檔案匯出匯入），這份流程不適用，要另外訂，不可以直接套用。</p>
       </article>
-      <p style="margin-bottom: 12px;"><strong>十二個步驟缺一不可。</strong>任何一步沒有完成或沒有回報，就不算換好，不通知測試人員開始測。</p>
-      <p style="margin-bottom: 12px;">做法：每個資料日期由 DBA 在板橋做一份「乾淨備份」（資料倒好、該補的都補完、還沒有人登入測過）。之後任何環境要換這個日期的資料，或測到一半要重來，都是還原這一份，不用重倒，也不用再執行任何 SQL。</p>
+      <p style="margin-bottom: 12px;"><strong>十四個步驟缺一不可。</strong>任何一步沒有完成或沒有回報，就不算換好，不通知測試人員開始測。</p>
+      <p style="margin-bottom: 12px;">做法：每個資料日期由 DBA 在板橋做一份「乾淨備份」（資料倒好、該補的都補完、還沒有人登入測過），照日期放在 DBA OneDrive「MSSQL」底下。18 張不覆蓋表另外放在「MSSQL &gt; 固化處理」，一版一個資料夾（固化清單，見第 20 章）。SE 換資料時拿那個日期的乾淨備份＋版號最大的固化清單：還原 → 清空 18 張表 → 套固化清單 → 身分重載。18 張表有新版本時，各日期的乾淨備份不用重做。</p>
       <p style="margin-bottom: 12px;">乾淨備份是一個備份檔，不是一個資料庫。做的時候需要一個資料庫當工作的地方，備份出來之後留的是檔案；資料庫隨時可以倒成不同日期的資料，所以板橋不再為新的日期新建資料庫。</p>
       <p style="margin-bottom: 8px;"><strong>第一段：DBA 在板橋做乾淨備份（第 1～6 步）</strong></p>
       <div class="table-wrap" style="margin-bottom: 16px;">
@@ -138,25 +138,39 @@
           <thead><tr><th style="width: 48px;">步驟</th><th style="width: 90px;">誰做</th><th>做什麼</th><th>怎麼確認做完</th></tr></thead>
           <tbody>
             <tr><td>1</td><td>DBA</td><td>在板橋倒好這個日期的資料。實際做法是整個資料庫還原那一天的備份檔，所以還原後要補兩件事：確認系統連線用的帳號進得去；補跑備份之後才加的改資料表結構的包</td><td>「有沒有被用過」那一句查出來的日期等於資料日期；「資料表欄位有沒有少」那一句回 0 筆</td></tr>
-            <tr><td>2</td><td>DBA</td><td>18 張不覆蓋表，用板橋 SIT 的<strong>最新版本</strong>補上（平常就是資料庫 <code>rdss</code> 目前的內容）。不可以用舊的版本</td><td>驗收查詢第 02～08 項與最新版本記的數字相同</td></tr>
+            <tr><td>2</td><td>DBA</td><td>18 張不覆蓋表，用板橋 SIT 的<strong>最新版本</strong>補上（資料庫 <code>rdss</code> 目前的內容，或「固化處理」底下版號最大的固化清單）。不可以用舊的版本</td><td>驗收查詢第 02～08 項與最新版固化清單資料夾裡的結果相同</td></tr>
             <tr><td>3</td><td>DBA</td><td>執行「倒資料後密碼時間與排程總開關」包。要排在第 2 步之後（第 2 步會把排程總開關蓋回去）</td><td>該包的驗證結果是 PASS</td></tr>
             <tr><td>4</td><td>DBA</td><td>匯入舊系統同一天的角色表 <code>NCA_USER_TO_ROLE</code>，執行 <code>PERM-20261210-011</code> 重載業務身分</td><td>該包的驗證結果是 PASS</td></tr>
             <tr><td>5</td><td>DBA</td><td>在這份資料上跑「驗收查詢」與「資料表欄位有沒有少」，把結果存下來</td><td>有一份 29 項的結果；欄位那一句回 0 筆</td></tr>
-            <tr><td>6</td><td>DBA</td><td><strong>第 1～5 步都做完、還沒有人登入測試之前</strong>就備份。備份檔留存，不刪。對照下面「交出去之前要全部符合」，全部符合就直接交給 SE。交的時候把「資服司還原確認表」的藍底格子填好一起給：資料日期、備份時間、18 張表版號、第 5 步 29 項結果的「值」那一欄；同一則訊息貼在群組。備份檔名照第 20 章的規則放 18 張表版號（例：<code>260620_乾淨備份_v1.bak</code>）</td><td>「交出去之前要全部符合」五項都符合。有一項不符合就不交，先回報負責人</td></tr>
+            <tr><td>6</td><td>DBA</td><td><strong>第 1～5 步都做完、還沒有人登入測試之前</strong>就備份。對照下面「交出去之前要全部符合」，全部符合就放進 OneDrive「MSSQL」底下這個日期的資料夾，三樣放一起：乾淨備份、第 5 步的 29 項結果、同一天的舊系統角色表（SE 第 9 步用）。備份檔留存，不刪，檔名不用放版號。放好在群組說一聲</td><td>「交出去之前要全部符合」五項都符合。有一項不符合就不放，先回報負責人</td></tr>
           </tbody>
         </table>
       </div>
-      <p style="margin-bottom: 8px;"><strong>第二段：SE 在資服司還原（第 7～12 步）</strong></p>
+      <p style="margin-bottom: 8px;"><strong>第二段：SE 在資服司正式環境還原、套固化清單（第 7～14 步）</strong></p>
       <div class="table-wrap" style="margin-bottom: 16px;">
         <table>
           <thead><tr><th style="width: 48px;">步驟</th><th style="width: 90px;">誰做</th><th>做什麼</th><th>怎麼確認做完</th></tr></thead>
           <tbody>
-            <tr><td>7</td><td>SE</td><td>在資服司還原這份備份</td><td>備份檔的時間等於 DBA 給的備份時間（同一個日期可能留有較舊的備份檔）；檔名裡的 18 張表版號等於 DBA 通知的最新版號</td></tr>
-            <tr><td>8</td><td>SE</td><td><strong>不執行「先清空固化18張表.sql」，不回填任何表，系統設定不整張換掉</strong>。DBA 的 <code>18張表_v1.sql</code> 這類檔案也不執行：<code>.bak</code> 裡的 18 張表已經是同一版</td><td>驗收查詢結果與 DBA 的相同，就代表沒有動過</td></tr>
-            <tr><td>9</td><td>SE</td><td>重啟後端</td><td>後端啟動時間晚於還原時間</td></tr>
-            <tr><td>10</td><td>SE</td><td>在資服司跑同一支「驗收查詢」</td><td><strong>29 項與 DBA 第 5 步的結果逐項相同</strong>（第 01 項資料庫名稱除外）</td></tr>
-            <tr><td>11</td><td>SE</td><td>用一個管理帳號、一個單位帳號登入</td><td>兩個都進得去，選單有出來</td></tr>
-            <tr><td>12</td><td>SE 回報，負責人或 SA 確認</td><td>回傳填好的「資服司還原確認表」。負責人或 SA 看過，才通知測試人員</td><td>確認表最下面顯示「完成，可以通知測試人員」</td></tr>
+            <tr><td>7</td><td>SE</td><td>從 DBA OneDrive「MSSQL」拿兩個地方的檔案：要換的那個日期的資料夾（乾淨備份、29 項結果、同一天的角色表）；「固化處理」底下<strong>版號最大</strong>的資料夾（固化清單、29 項結果），以及同一層的「先清空固化18張表.sql」。然後還原乾淨備份</td><td>資料庫可以連線；拿的固化清單資料夾是版號最大的那一個</td></tr>
+            <tr><td>8</td><td>SE</td><td><strong>先執行「先清空固化18張表.sql」，再執行固化清單</strong>。只用版號最大的那一版，不用手上留存的舊檔</td><td>兩支都執行完、沒有錯誤</td></tr>
+            <tr><td>9</td><td>SE</td><td>身分重載：把同一天的角色表匯入成 <code>dbo.ZZSRC_NCA_USER_TO_ROLE</code>，照 <code>PERM-20261210-011</code> 包的執行單執行（資料庫名、執行個體名換成資服司的值）；驗證通過後刪掉這張來源表</td><td>該包 <code>02_verification.sql</code> 的結果是 <code>PASS</code></td></tr>
+            <tr><td>10</td><td>SE</td><td>重啟後端</td><td>後端啟動時間晚於第 9 步做完的時間</td></tr>
+            <tr><td>11</td><td>SE</td><td>目前年度對回日期資料：先跑驗收查詢，第 22、23、26 項跟日期資料夾裡的結果不同的，登入後到「系統管理 &gt; 系統參數設定」的年度資訊改成日期資料的值。第 24、25 項畫面上沒有，不同就回報負責人</td><td>第 22～26 項與日期資料夾裡的結果相同</td></tr>
+            <tr><td>12</td><td>SE</td><td>再跑一次「驗收查詢」，值貼進「資服司還原確認表」</td><td>確認表自動比對全部相同（哪幾項跟哪一份比，見下面「驗收查詢怎麼比」）</td></tr>
+            <tr><td>13</td><td>SE</td><td>用一個管理帳號、一個單位帳號登入</td><td>兩個都進得去，選單有出來</td></tr>
+            <tr><td>14</td><td>SE 回報，負責人或 SA 確認</td><td>回傳填好的「資服司還原確認表」。負責人或 SA 看過，才通知測試人員</td><td>確認表最下面顯示「完成，可以通知測試人員」</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-bottom: 8px;"><strong>驗收查詢怎麼比</strong>（第 12 步。SE 套完固化清單後，29 項分別跟兩份結果比）：</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th>項目</th><th>跟哪一份比</th><th>不同代表什麼</th></tr></thead>
+          <tbody>
+            <tr><td>第 09、10、22～26 項</td><td>日期資料夾裡的 29 項結果</td><td>第 09 項：身分重載沒做或用錯日期的角色表；第 10 項：還原的不是這個日期；第 22～26 項：第 11 步年度沒對回</td></tr>
+            <tr><td>第 02～04、07、08、11～19、27、28 項</td><td>固化清單資料夾裡的 29 項結果</td><td>固化清單沒套好，或套的不是最新版</td></tr>
+            <tr><td>第 05、06、29 項</td><td>要是 0</td><td>權限資料不完整，帳號會登入不了</td></tr>
+            <tr><td>第 01、20、21 項</td><td>不用比</td><td>資料庫名稱本來就不同；信件筆數在板橋 SIT 隨時會變</td></tr>
           </tbody>
         </table>
       </div>
@@ -182,26 +196,26 @@ ORDER BY 1, 2;</code></pre>
           <thead><tr><th>項目</th><th>要是多少</th></tr></thead>
           <tbody>
             <tr><td>驗收查詢第 05、06、29 項</td><td>0</td></tr>
-            <tr><td>驗收查詢第 02～08 項</td><td>跟 18 張表最新版本記的數字相同</td></tr>
+            <tr><td>驗收查詢第 02～08 項</td><td>跟最新版固化清單資料夾裡的結果相同</td></tr>
             <tr><td>資料表欄位有沒有少</td><td>0 筆</td></tr>
             <tr><td>最後一筆操作紀錄時間（「有沒有被用過」那一句）</td><td>資料日期當天</td></tr>
             <tr><td>6/20 那一份：<code>SELECT COUNT(*) FROM dbo.PLAN_ASK_SIGNUP WHERE YY = 116;</code></td><td>0</td></tr>
           </tbody>
         </table>
       </div>
-      <p style="margin-bottom: 8px;"><strong>資服司還原確認表</strong>（Excel 一頁，每換一次資料用一份，是給 SE 照著做的提醒清單。藍底由 DBA 交備份時填好，黃底由 SE 還原後填，填完回傳；檔案向負責人索取）：</p>
+      <p style="margin-bottom: 8px;"><strong>資服司還原確認表</strong>（Excel 一頁，每換一次資料用一份，是給 SE 照著做的提醒清單，SE 填完回傳；檔案向負責人索取）：</p>
       <div class="table-wrap" style="margin-bottom: 16px;">
         <table>
           <thead><tr><th style="width: 160px;">段落</th><th>內容</th></tr></thead>
           <tbody>
-            <tr><td>這次換的資料</td><td>資料日期、備份時間、18 張表版號（DBA 填）；還原完成時間、執行人（SE 填）</td></tr>
-            <tr><td>SE 還原後要做的事</td><td>第 7～12 步各一列，其中四列做完選「是」</td></tr>
-            <tr><td>驗收查詢 29 項</td><td>DBA 的值由 DBA 先貼好，SE 把資服司的值整欄複製貼上，表格自動比對</td></tr>
+            <tr><td>這次換的資料</td><td>資料日期、固化清單版號、還原完成時間、執行人</td></tr>
+            <tr><td>SE 要做的事</td><td>第 7～14 步各一列，其中六列做完選「是」</td></tr>
+            <tr><td>驗收查詢 29 項</td><td>三欄各貼一次：日期資料夾的結果、固化清單資料夾的結果、資服司第 12 步的結果。表格照「驗收查詢怎麼比」自動比對</td></tr>
             <tr><td>結果</td><td>自動顯示「完成，可以通知測試人員」或還差什麼</td></tr>
           </tbody>
         </table>
       </div>
-      <p style="margin-bottom: 8px;"><strong>驗收查詢</strong>（唯讀。DBA 在板橋跑一次、SE 在資服司跑一次，兩邊的結果要一樣）：</p>
+      <p style="margin-bottom: 8px;"><strong>驗收查詢</strong>（唯讀。DBA 做乾淨備份、備份固化清單時各跑一次，結果放進各自的資料夾；SE 在資服司第 11、12 步跑。怎麼比見上面「驗收查詢怎麼比」）：</p>
       <pre v-pre style="margin: 0 0 16px; max-height: 420px; overflow: auto;"><code>SELECT N'01 資料庫名稱' AS 項目, CONVERT(nvarchar(100), DB_NAME()) AS 值
 UNION ALL SELECT N'02 頁面清單筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_PERMISSION
 UNION ALL SELECT N'03 授權:整類規則筆數', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.RDSYS_PERMISSION_USER WHERE ACCOUNT='NULL'
@@ -233,16 +247,18 @@ UNION ALL SELECT N'28 允許執行排程的主機', CONVERT(nvarchar(100), (SELE
 UNION ALL SELECT N'29 狀態正常卻查不到任何權限的管理類帳號數(要是 0)', CONVERT(nvarchar(100), COUNT(*)) FROM dbo.ACCOUNT A WHERE A.STATUS='1' AND A.ACC_TYPE IN (2,3,17,21,23) AND NOT EXISTS (SELECT 1 FROM dbo.RDSYS_PERMISSION_USER PU WHERE PU.ACCOUNT=A.ACCOUNT) AND NOT EXISTS (SELECT 1 FROM dbo.RDSYS_PERMISSION_USER PU WHERE PU.ACCOUNT='NULL' AND (PU.USER_TYPE=A.ACC_TYPE OR PU.USER_TYPE IN (-1,-2)))
 ORDER BY 1;</code></pre>
       <ul style="padding-left: 20px; line-height: 1.9;">
-        <li><strong>為什麼不能再清空。</strong>整個資料庫還原會把 18 張不覆蓋表一起換掉，以前才要在還原後清空、再用板橋 SIT 的版本回填。現在板橋交出去的備份裡，18 張表已經是回填好的版本，業務身分也已經重載；還原後再清空、用資服司手上較舊的表回填，權限資料就會變回舊的。</li>
+        <li><strong>為什麼 SE 要先清空。</strong>固化清單是 18 張表的全部內容，不先執行「先清空固化18張表.sql」就直接執行，會出現重複資料或主鍵衝突。2026-12-11 資服司出問題是因為回填用了舊版（11/18 那份），不是因為清空；所以現在只用「固化處理」底下版號最大的那一版。</li>
+        <li><strong>為什麼套完固化清單要身分重載。</strong>角色表 <code>RDSYS_USER_TO_RXLE</code> 在 18 張表裡，套完固化清單後整張是板橋 SIT 的內容；六種業務身分（用人單位、分支部門、產業訓儲替代役用人單位、研發替代役用人單位、受訓前役男、轉調役男）每個日期不同，要換回同一天的。沒做的話，單位帳號可能登入不了、報表會少列單位。</li>
+        <li><strong>為什麼要對回年度。</strong>系統設定 <code>RDSYS_CONFIG</code> 也在 18 張表裡，套完是板橋 SIT 當下的值。五個「目前年度」（驗收查詢第 22～26 項）要跟日期資料一致；2026-12-17 查到板橋 SIT 的員額申請年度是 115，四組日期資料庫是 116。</li>
         <li><strong>為什麼要在沒人測過之前備份。</strong>測過的資料庫備份出去，會帶著測試期間產生的資料，對方沒辦法從第一步開始測。</li>
-        <li><strong>要重來就還原同一份。</strong>資服司測到一半要回到起點，SE 再還原一次同一份乾淨備份，從第 7 步做起。板橋的日期資料庫要重來，由 DBA 還原同一份。前提是那份備份檔名裡的 18 張表版號還是最新的；DBA 通知過有新版號，SE 就先跟 DBA 要新的備份，不再還原手上的舊檔。</li>
-        <li><strong>板橋 SIT 的 18 張表有更新時，備份一次當最新版本。</strong>板橋 SIT（資料庫 <code>rdss</code>）的 18 張不覆蓋表任何一張有更新，負責人用第 20 章的制式訊息通知 DBA 改了哪張、為什麼改，並給一個版號（流水號 <code>v1</code>、<code>v2</code>…，2026-12-16 起）；DBA 把 18 張表備份一份當最新版本，檔名放版號，記錄備份日期時間、因為哪一次異動、檔案放在哪，並在 <code>rdss</code> 跑驗收查詢，把第 02～09 項、第 11～19 項的數字跟版號記在一起；DBA 當天通知 SE 新版號，SE 手上檔名不是這個版號的備份都不再還原；負責人在我方的異動紀錄記同一筆。舊版本留著不刪，但之後只用最新的。</li>
-        <li><strong>乾淨備份什麼時候要更新。</strong>各日期的資料與 18 張表的最新版本分開管。權限或資料表結構改了，只更新 18 張表的最新版本，各日期的乾淨備份先不動。SE 跟 DBA 要某個日期的備份時（DBA 不用知道測試時程，SE 來要就是觸發點），DBA 看那份乾淨備份檔名裡的 18 張表版號：是最新版號就直接交；比較舊，才還原那份乾淨備份、重做第 2～6 步（有改資料表結構時先執行那一包），用最新版號命名新的備份，取代舊的。資料本身不用重倒，這一輪沒排到的日期不用動。</li>
-        <li><strong>沒有專用資料庫的日期（目前是 11/4、12/9）。</strong>借用當下沒人在用的資料庫做第 1～6 步，備份完還回去。優先借四組日期資料庫（做完還原回它自己的乾淨備份）。板橋 UAT（<code>rdss_n</code>）也可以借，借之前先把它現在的內容備份起來，做完還原回去。板橋 SIT（<code>rdss</code>）排在最後：除了先備份、做完還原，還要先確認 18 張表已經有最新版本的備份，借的期間板橋 SIT 的後端要先停（它是排程主機，不停的話排程會跑，資料就不乾淨）。</li>
+        <li><strong>要重來就照同一套再做一次。</strong>資服司測到一半要回到起點，SE 從第 7 步重做（還原同一份乾淨備份、套版號最大的固化清單）。板橋的日期資料庫要重來，由 DBA 還原同一份。</li>
+        <li><strong>板橋 SIT 的 18 張表有更新時，DBA 備份一版固化清單。</strong>負責人用第 20 章的制式訊息通知 DBA 並給版號（流水號 <code>v1</code>、<code>v2</code>…）；DBA 備份到「固化處理」底下的新資料夾 <code>固化&lt;月日&gt;_&lt;版號&gt;</code>，在 <code>rdss</code> 跑驗收查詢、結果放進同一個資料夾；負責人在我方的異動紀錄記同一筆。舊版本留著不刪。各日期的乾淨備份不用重做，DBA 也不用另外通知 SE。</li>
+        <li><strong>乾淨備份什麼時候要重做。</strong>只有資料表結構改了的時候（乾淨備份裡沒有新欄位，固化清單補不到）：DBA 還原那份乾淨備份、執行改結構的包、重做第 5、6 步，取代舊的。權限或 18 張表的內容改了，不用重做。</li>
+        <li><strong>沒有專用資料庫的日期（目前是 11/4、12/9）。</strong>借用當下沒人在用的資料庫做第 1～6 步，備份完還回去。優先借四組日期資料庫（做完還原回它自己的乾淨備份）。板橋 UAT（<code>rdss_n</code>）也可以借，借之前先把它現在的內容備份起來，做完還原回去。板橋 SIT（<code>rdss</code>）排在最後：除了先備份、做完還原，還要先確認 18 張表已經有最新版的固化清單，借的期間板橋 SIT 的後端要先停（它是排程主機，不停的話排程會跑，資料就不乾淨）。</li>
         <li><strong>第 3 步那一包鎖定了可以執行的資料庫名稱。</strong>目前只認四組日期資料庫。借板橋 UAT 或板橋 SIT 來做時，先告訴負責人，由 PG 出新版，否則執行會被擋下。</li>
         <li><strong>板橋 SIT、板橋 UAT 現在的內容直接備份出去，不算乾淨備份。</strong>這兩個環境平常都有人在測，備份出來會帶著測試資料。</li>
-        <li><strong>系統設定不整張換。</strong>設定表裡有五個「目前年度」跟著資料日期走（驗收查詢第 22～26 項），整張換成別份會對不上。資服司需要用自己的值時，登入後到「系統管理 &gt; 系統參數設定」只改需要的那幾項。</li>
-        <li><strong>寄信排程與排程主機先不要開。</strong>備份會帶著板橋的待寄信件（驗收查詢第 21 項），收件人可能是真實信箱。備份裡寄信排程是關的、排程主機是板橋的主機，所以原樣使用不會寄出；要在資服司開寄信之前，先把待寄信件處理掉。</li>
+        <li><strong>其他系統設定不整張換成資服司的。</strong>資服司需要用自己的值時，登入後到「系統管理 &gt; 系統參數設定」只改需要的那幾項。</li>
+        <li><strong>寄信排程與排程主機先不要動。</strong>固化清單會帶著板橋 SIT 的待寄信件（驗收查詢第 21 項），收件人可能是真實信箱。允許執行排程的主機是板橋的主機名稱（第 28 項），資服司的主機名稱不同，排程不會跑；要在資服司開寄信、改排程主機之前，先把待寄信件處理掉。</li>
         <li><strong>程式版本另外確認。</strong>資料換好不代表程式是新版；頁面權限資料比程式新時，選單可能出現還打不開的項目。</li>
         <li>驗收查詢的項目有增減時，改這一頁；兩邊一律用這一頁的同一支。</li>
       </ul>
@@ -252,7 +268,7 @@ ORDER BY 1;</code></pre>
           <table>
             <thead><tr><th style="width: 100px;">日期</th><th>發生什麼事</th><th>原因</th><th>怎麼處理、之後怎麼避免</th></tr></thead>
             <tbody>
-              <tr><td>2026-12-11</td><td>資服司 UAT 還原 6/20 備份後，管理帳號與單位帳號登入出現「帳號尚未設定可使用的系統權限」。</td><td>還原後執行了清空腳本，並用先前留存的表回填，權限資料變回舊的。</td><td>重新還原、不清空、不回填後恢復正常。之後照第 8 步：還原後不清空、不回填。</td></tr>
+              <tr><td>2026-12-11</td><td>資服司 UAT 還原 6/20 備份後，管理帳號與單位帳號登入出現「帳號尚未設定可使用的系統權限」。</td><td>還原後執行了清空腳本，並用先前留存的表回填，權限資料變回舊的。</td><td>重新還原、不清空、不回填後恢復正常。2026-12-17 起固化清單有版號，SE 只用版號最大的那一版（第 8 步）。</td></tr>
               <tr><td>2026-12-11</td><td>資服司沒辦法從員額申請第一步開始測。</td><td>板橋 6/20 那一份 11/30 建好，12/1 起內部就在上面測試，12/10 才備份交給資服司。備份裡 116 年已經有 18 筆員額申請、審查已確認。</td><td>請 DBA 重做一份。之後每個日期都在沒人測過之前做乾淨備份。</td></tr>
               <tr><td>2026-12-15</td><td>資服司 UAT 的 11/4 資料，「用人單位區域分佈」報表只有臺北市一筆；開發在板橋 SIT 測有其他縣市。測試人員懷疑角色表與郵遞區號對照表兩邊不一致。</td><td>兩張表兩邊一致。日期資料的用人單位地址是測試用的假資料：地址都是「ＸＸ路999號」、郵遞區號都是 100，所以只會對到臺北市。板橋四組日期資料庫也一樣；板橋 SIT、板橋 UAT 是真實地址。</td><td>不是程式問題，也不是資料少帶，不用改。要看多個縣市，用板橋 SIT 或板橋 UAT。查法：請 SE 跑唯讀查詢，看用人單位的郵遞區號有幾種。</td></tr>
             </tbody>

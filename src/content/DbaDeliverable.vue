@@ -25,50 +25,43 @@
 
     <!-- 18 張表版號 -->
     <div style="margin-bottom: 32px;">
-      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">18 張不覆蓋表的版號（2026-12-16 起）</h3>
-      <p style="margin-bottom: 12px;">板橋 SIT（資料庫 <code>rdss</code>）的 18 張不覆蓋表是各環境補表的基準。每更新一次就給一個版號，負責人、DBA、SE 都用版號溝通，不說「最新的那份」。</p>
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">18 張不覆蓋表的版號（2026-12-16 起；2026-12-17 開會改成 SE 自己套固化清單）</h3>
+      <p style="margin-bottom: 12px;">板橋 SIT（資料庫 <code>rdss</code>）的 18 張不覆蓋表是各環境補表的基準。18 張表的備份也叫「固化清單」。每更新一次就給一個版號，負責人、DBA、SE 都用版號溝通，不說「最新的那份」。</p>
       <div class="table-wrap" style="margin-bottom: 16px;">
         <table>
           <thead><tr><th style="width: 180px;">項目</th><th>規則</th></tr></thead>
           <tbody>
             <tr><td>版號格式</td><td>流水號 <code>v1</code>、<code>v2</code>、<code>v3</code>…，每更新一次加 1，數字越大越新。同一天改兩次就是兩個號碼。哪一版是哪天、因為哪一包，查 <code>CHANGELOG.md</code></td></tr>
             <tr><td>誰給版號</td><td>負責人。通知 DBA 時一起給，接續 <code>CHANGELOG.md</code> 最後一個版號</td></tr>
-            <tr><td>第一個版號</td><td><code>v1</code>（2026-12-16，PERM-20261216-001）。在這之前沒有版號的 18 張表備份與日期乾淨備份，一律當舊版</td></tr>
-            <tr><td>DBA 的 18 張表備份檔</td><td>檔名放版號：<code>18張表_v1</code>＋原副檔名（例：<code>18張表_v1.sql</code>）</td></tr>
-            <tr><td>18 張表備份放哪</td><td>DBA 的 OneDrive「MSSQL &gt; 固化處理 &gt; 固化&lt;月日&gt;」，資料夾用備份那天的日期，檔名用版號。例：<code>固化1216\18張表_v1.sql</code>。連結向 DBA 或負責人索取，不寫在規範</td></tr>
-            <tr><td>18 張表備份誰用</td><td><strong>只有 DBA 用</strong>：做日期乾淨備份的第 2 步、板橋 SIT 要還原時。SE 不用這個檔，還原 <code>.bak</code> 之後不執行它（「測試環境」頁第 8 步：不回填任何表）。乾淨備份裡的 18 張表已經是同一版</td></tr>
-            <tr><td>日期乾淨備份放哪</td><td>DBA 的 OneDrive「MSSQL」資料夾。SE 從這裡拿檔名是最新版號的那一份。連結向 DBA 或負責人索取，不寫在規範</td></tr>
-            <tr><td>日期乾淨備份檔</td><td><code>&lt;資料日期 6 碼&gt;_乾淨備份_&lt;版號&gt;</code>＋原副檔名。例：<code>260620_乾淨備份_v1.bak</code></td></tr>
+            <tr><td>第一個版號</td><td><code>v1</code>（2026-12-16，PERM-20261216-001）。在這之前沒有版號的固化清單一律當舊版，不再使用</td></tr>
+            <tr><td>固化清單放哪</td><td>DBA 的 OneDrive「MSSQL &gt; 固化處理」底下，一版一個資料夾：<code>固化&lt;月日&gt;_&lt;版號&gt;</code>（例：<code>固化1216_v1</code>、<code>固化1217_v2</code>）。版號最大的資料夾就是最新版。歷史版本留著不刪。「先清空固化18張表.sql」放在「固化處理」這一層。連結向 DBA 或負責人索取，不寫在規範</td></tr>
+            <tr><td>固化清單資料夾裡要有</td><td>18 張表的內容，加一份 DBA 備份當下在 <code>rdss</code> 跑的驗收查詢 29 項結果（SE 拿來比對）</td></tr>
+            <tr><td>日期乾淨備份放哪</td><td>DBA 的 OneDrive「MSSQL」底下，照各日期的資料夾放。資料夾裡要有：乾淨備份、DBA 做乾淨備份時跑的驗收查詢 29 項結果、同一天的舊系統角色表（SE 身分重載用）。檔名不用放版號：SE 還原後會套最新的固化清單，乾淨備份裡是哪一版不影響結果</td></tr>
+            <tr><td>誰用</td><td>SE 換資料時：還原日期乾淨備份 → 執行「先清空固化18張表.sql」 → 執行最新版的固化清單 → 身分重載。步驟在「測試環境」頁</td></tr>
             <tr><td>我方交付包 zip</td><td>檔名不變（<code>&lt;YYYYMMDD&gt;_DBA_&lt;案名&gt;包.zip</code>）。改到 18 張表的包，執行單「備註」寫一行「執行後 18 張表版號：<code>v…</code>」</td></tr>
-            <tr><td>我方紀錄</td><td><code>CHANGELOG.md</code> 每一版記一筆：版號、因為哪一包、DBA 備份的日期時間、DBA 哪天通知 SE</td></tr>
-            <tr><td>版號在哪裡看得到</td><td>只在備份檔名與 DBA 的通知；還原進資料庫後，資料庫裡沒有版號。實際核對靠驗收查詢：SE 第 10 步的 29 項要與 DBA 記的數字相同，還原到舊版時權限、角色那幾項會對不上</td></tr>
+            <tr><td>我方紀錄</td><td><code>CHANGELOG.md</code> 每一版記一筆：版號、因為哪一包、DBA 備份的日期時間、資料夾名稱</td></tr>
+            <tr><td>版號在哪裡看得到</td><td>只在資料夾名稱；套進資料庫後，資料庫裡沒有版號。實際核對靠驗收查詢：SE 套完固化清單跑的 29 項，權限、角色、設定那幾項要與固化清單資料夾裡的結果相同</td></tr>
           </tbody>
         </table>
       </div>
       <p style="margin-bottom: 8px;"><strong>有更新時的順序</strong></p>
       <ol style="padding-left: 20px; line-height: 1.9; list-style: decimal; margin-bottom: 12px;">
         <li>負責人用下面的制式訊息通知 DBA，訊息裡給版號，附上交付包。</li>
-        <li>DBA 備份板橋 SIT 的 18 張表，檔名放版號；在 <code>rdss</code> 跑驗收查詢（「測試環境」頁），把第 02～09 項、第 11～19 項的數字跟版號記在一起。</li>
-        <li>DBA 當天通知 SE：最新版號是哪一個；SE 手上檔名不是這個版號的備份都是舊版，不再還原；下次要換資料或測到一半要重來，先跟 DBA 要備份。</li>
-        <li>DBA 回覆負責人：版號、備份日期時間、檔案位置、哪天通知 SE。負責人記進 <code>CHANGELOG.md</code>。</li>
-        <li>之後 SE 跟 DBA 要某個日期的備份時，DBA 看那份乾淨備份檔名裡的版號。不是最新版號，就重做「測試環境」頁第 2～6 步，用最新版號命名新的備份再交給 SE。</li>
+        <li>DBA 把板橋 SIT <code>rdss</code> 的 18 張表備份到新的資料夾 <code>固化&lt;月日&gt;_&lt;版號&gt;</code>。</li>
+        <li>DBA 在 <code>rdss</code> 跑驗收查詢（「測試環境」頁），結果存一份放進同一個資料夾。</li>
+        <li>DBA 回覆負責人：版號、備份日期時間、資料夾名稱。負責人記進 <code>CHANGELOG.md</code>。</li>
       </ol>
-      <p style="margin-bottom: 16px;">DBA 不用知道測試什麼時候開始：觸發點是 SE 來要備份，SE 從第 3 步知道舊備份不能再用。</p>
+      <p style="margin-bottom: 16px;">各日期的乾淨備份不用因為版號變了而重做。SE 換資料時自己拿版號最大的固化清單，所以 DBA 不用另外通知 SE。</p>
       <p style="margin-bottom: 8px;"><strong>給 DBA 的制式訊息</strong>（把 <code>【】</code> 換成這次的內容，附上交付包 zip 一起傳）</p>
       <pre v-pre style="margin: 0 0 8px; white-space: pre-wrap;"><code>附上 【交付包編號】 的交付包。這包已經在板橋 SIT 執行完，結果寫在執行單裡。其他板橋環境：【照執行單環境表執行／不用跑】。
 這次改到 【資料表英文名稱（中文說明），例：RDSYS_USER_TO_RXLE（角色表）】，它是 18 張不覆蓋表之一。板橋 SIT 的 18 張表從今天起是新版本，版號 【v數字】。
 
-再麻煩協助做三件事：
-1. 把板橋 SIT rdss 的 18 張表備份一份，檔名放版號 【v數字】。
-2. 在 rdss 跑一次驗收查詢，把第 02～09 項、第 11～19 項的數字跟版號記在一起。
-3. 通知 SE：18 張表最新版號是 【v數字】；檔名不是這個版號的備份都是舊版，不要再還原；下次要換資料或要重來，先跟你要備份。
+再麻煩協助做兩件事：
+1. 把板橋 SIT rdss 的 18 張表備份到「固化處理」底下的新資料夾 固化【月日】_【v數字】。
+2. 在 rdss 跑一次驗收查詢，結果存一份放進同一個資料夾。
 
-之後 SE 跟你要備份時：
-4. 看那份乾淨備份檔名裡的版號。不是 【v數字】，就照流程重做第 2～6 步，用新版號命名後再交給 SE。
-
-第 1～3 件做好跟我說：版號、備份的日期時間、檔案放在哪、哪一天通知了 SE。</code></pre>
+做好跟我說：備份的日期時間、資料夾名稱。</code></pre>
     </div>
-
     <!-- 分類 -->
     <div style="margin-bottom: 32px;">
       <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">第一步：分類</h3>
