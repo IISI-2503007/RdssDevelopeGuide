@@ -35,8 +35,53 @@
     </div>
 
     <div style="margin-bottom: 32px;">
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">啟動前先備妥金鑰（2026-11-24 起必做）</h3>
+      <p style="margin: 0 0 10px;">
+        <code>application-local.yml</code>、<code>application-localuat.yml</code> 的資料庫密碼、JWT 金鑰、解密金鑰已改由環境變數注入，設定檔內不再有值。
+        <strong>沒有備妥金鑰就啟動，會連不上資料庫或登入失敗。</strong>
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>環境變數</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>JASYPT_ENCRYPTOR_PASSWORD</code></td><td>解開設定檔內 <code>ENC(...)</code> 加密值</td></tr>
+            <tr><td><code>SPRING_DATASOURCE_PASSWORD</code></td><td>資料庫密碼</td></tr>
+            <tr><td><code>JWT_SECRET</code></td><td>登入 token 簽章金鑰</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ol style="line-height: 1.9; padding-left: 1.25rem; margin-top: 14px;">
+        <li>
+          <strong>向技術負責人索取 <code>set-secrets-local.bat</code>。</strong>
+          金鑰不放版控、不寫進本規範，只能跟技術負責人拿；不要自己猜值，也不要從別的環境複製。
+        </li>
+        <li>
+          把檔案放到 <code>rdss_backend_api_new\scripts\set-secrets-local.bat</code>（同資料夾有
+          <code>set-secrets-local.bat.example</code> 可對照格式）。
+        </li>
+        <li>
+          要用 Run and Debug（<code>F5</code>）啟動的人，再建立 <code>rdss_backend_api_new\.env</code>，把 bat 裡三個變數抄成
+          <code>KEY=VALUE</code> 格式：<strong>不加 <code>set</code>、不加引號</strong>。
+        </li>
+      </ol>
+      <pre style="background: var(--c-bg-slate-800); color: var(--c-text-slate-100); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 0.82rem; line-height: 1.7; margin-top: 10px;">JASYPT_ENCRYPTOR_PASSWORD=&lt;與 bat 相同&gt;
+SPRING_DATASOURCE_PASSWORD=&lt;與 bat 相同&gt;
+JWT_SECRET=&lt;與 bat 相同&gt;</pre>
+      <div class="callout" style="margin-top: 14px; background: var(--c-bg-amber-50); border-color: var(--c-border-amber-300);">
+        <p style="color: var(--c-text-amber-800); margin: 0 0 8px;">
+          <code>scripts/set-secrets-*.bat</code> 與 <code>.env</code> 都已列入 <code>.gitignore</code>，<strong>不得用 <code>git add -f</code> 加入版控</strong>，
+          也不要貼到 Jira、Teams 群組或任何文件。
+        </p>
+        <p style="color: var(--c-text-amber-800); margin: 0;">
+          <code>.env</code> 與 <code>set-secrets-local.bat</code> 的值要一致；技術負責人通知換金鑰時兩個檔都要改。
+        </p>
+      </div>
+    </div>
+
+    <div style="margin-bottom: 32px;">
       <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">正確操作順序：前端指向 8081，再由後端選 DB</h3>
       <ol style="line-height: 1.9; padding-left: 1.25rem;">
+        <li>先完成上一節「啟動前先備妥金鑰」。</li>
         <li>
           前端確認 dev mode 的 <code>VITE_API_BASE_URL_V2</code> 為 <code>http://localhost:8081/</code>：
           可修改 <code>rdss_front/.env.dev</code>；若本機另有 <code>.env.dev.local</code>，Vite 會以後者為準，兩者不可互相矛盾。
@@ -53,6 +98,11 @@
         <p style="color: var(--c-text-green-800); margin: 0;">
           <strong>責任界線：</strong><code>.env.dev</code> 只決定「前端呼叫哪個後端位址」，不決定 DB；
           <code>launch.json</code> 的 <code>--spring.profiles.active</code> 才決定後端連哪個 DB。
+        </p>
+        <p style="color: var(--c-text-green-800); margin: 8px 0 0;">
+          後端 <code>launch.json</code> 以 <code>args</code> 傳入 profile 與 port，以 <code>envFile</code> 載入
+          <code>rdss_backend_api_new/.env</code> 的三個金鑰。後端這個 <code>.env</code> 與前端的 <code>rdss_front/.env.dev</code>
+          是兩個檔案、用途不同，不要混用。
         </p>
       </div>
     </div>
@@ -73,11 +123,17 @@
               <td>下拉選擇的 configuration</td>
               <td>臨時切換 SIT／UAT</td>
             </tr>
+            <tr>
+              <td><code>scripts\start-local.bat</code>（備用）</td>
+              <td>固定 <code>local</code>（SIT 資料）；會先載入同資料夾的 <code>set-secrets-local.bat</code></td>
+              <td>不能下中斷點；要 UAT 資料請用 Run and Debug</td>
+            </tr>
           </tbody>
         </table>
       </div>
       <pre style="background: var(--c-bg-slate-800); color: var(--c-text-slate-100); border-radius: 8px; padding: 14px; overflow-x: auto; font-size: 0.82rem; line-height: 1.7; margin-top: 14px;">SIT：--spring.profiles.active=local --server.port=8081
-UAT：--spring.profiles.active=localuat --server.port=8081 --jwt.secret=&lt;見下方說明&gt;</pre>
+UAT：--spring.profiles.active=localuat --server.port=8081
+兩組都加 "envFile": "${workspaceFolder}/rdss_backend_api_new/.env"</pre>
       <div class="callout" style="margin-top: 14px; background: var(--c-bg-amber-50); border-color: var(--c-border-amber-300);">
         <p style="color: var(--c-text-amber-800); margin: 0;">
           Dashboard 播放鍵<strong>永遠只跑第一組</strong>，下拉選了也不會生效。要臨時切換環境一律走
@@ -94,17 +150,14 @@ UAT：--spring.profiles.active=localuat --server.port=8081 --jwt.secret=&lt;見�
         <li>把範本內容整份覆蓋進 <code>backend_new/.vscode/launch.json</code>。</li>
         <li>確認 <code>projectName</code> 與本機 Java 專案名稱相符（預設 <code>rdss-backend-api-new</code>）。</li>
         <li>
-          <strong>UAT 那組必須帶 <code>--jwt.secret</code>。</strong>
-          <div style="margin-top: 4px;">
-            值請從後端 <code>application-local.yml</code> 的 <code>jwt.secret</code> fallback 預設值複製。
-          </div>
+          <strong>兩組都必須有 <code>envFile</code></strong>，指向 <code>rdss_backend_api_new/.env</code>（內容見「啟動前先備妥金鑰」）。
           <div style="margin-top: 4px; color: var(--c-text-slate-500);">
-            <code>application-localuat.yml</code> 寫的是 <code>${JWT_SECRET:}</code>（無 fallback），不注入會是空字串，導致 JWT 簽章失敗、登入拿不到有效 token。
+            兩個 profile 的資料庫密碼、JWT 金鑰、解密金鑰都沒有 fallback，少了 <code>envFile</code> 會連不上資料庫、登入拿不到有效 token。
+            <strong>不要改 yml 補預設值</strong>：Fortify 要求設定檔不得有明碼金鑰。
           </div>
         </li>
         <li>
-          後端 <code>launch.json</code> 不設定 <code>envFile</code>，profile、port 與 UAT 所需的 JWT secret 都由上述
-          <code>args</code> 傳入。這與前端必須使用的 <code>rdss_front/.env.dev</code> 是兩件事，請勿混淆。
+          <code>envFile</code> 指向的檔案不存在時 VS Code 不會報錯，只會讓金鑰變成空值；啟動失敗先確認 <code>.env</code> 路徑與內容。
         </li>
         <li>存檔後下拉選單即出現「RDSS-SIT資料」「RDSS-UAT資料」兩組。</li>
       </ol>
@@ -178,6 +231,7 @@ UAT：--spring.profiles.active=localuat --server.port=8081 --jwt.secret=&lt;見�
         <li>任何 profile 的連線字串都不得加 <code>selectMethod=cursor</code>。</li>
         <li>不要為切換環境修改 <code>application-{profile}.yml</code> datasource。</li>
         <li>Dashboard 不支援用 <code>${input:...}</code> 彈出 profile 選單。</li>
+        <li>不要把金鑰寫回 <code>application-{profile}.yml</code>，也不要 commit <code>set-secrets-*.bat</code>、<code>.env</code>；金鑰一律向技術負責人索取。</li>
       </ul>
     </div>
   </div>
