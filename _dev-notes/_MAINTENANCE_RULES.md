@@ -90,6 +90,7 @@ node scripts/preview-md-page.mjs "src/docs/21-權限問題排查.md" dist/_previ
 - 查詢有改動時，先在板橋 SIT 實際跑過再放進去。
 - 之後有別章想比照（只維護 md），把該章的 vue 改成同樣寫法即可。
 - 2026-12-15 第 22 章「簽章與憑證」比照辦理：只改 `src/docs/22-簽章與憑證.md`，頁面是 `src/content/SignatureCert.vue`；檢查指令把路徑換成這一份。
+- 2026-12-18 第 23 章「對外連線清單」比照辦理：只改 `src/docs/23-對外連線.md`，頁面是 `src/content/ExternalConnections.vue`。這一章不寫 IP，位址是 IP 的只寫系統參數名稱（規則 4）。
 
 ---
 

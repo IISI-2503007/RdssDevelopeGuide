@@ -186,8 +186,9 @@ const sections = [
   { id: 'section-20', title: '20. DBA 交付包', component: defineAsyncComponent(() => import('@/content/DbaDeliverable.vue')) },
   { id: 'section-21', title: '21. 權限問題排查與處理', component: defineAsyncComponent(() => import('@/content/PermissionTroubleshoot.vue')) },
   { id: 'section-22', title: '22. 簽章與憑證', component: defineAsyncComponent(() => import('@/content/SignatureCert.vue')) },
-  { id: 'appendix', title: '23. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')) },
-  { id: 'section-last', title: '24. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')) }
+  { id: 'section-23', title: '23. 對外連線清單', component: defineAsyncComponent(() => import('@/content/ExternalConnections.vue')) },
+  { id: 'appendix', title: '24. 測試環境', component: defineAsyncComponent(() => import('@/content/TestEnvironment.vue')) },
+  { id: 'section-last', title: '25. 測試帳號', component: defineAsyncComponent(() => import('@/content/TestAccounts.vue')) }
 ]
 
 const activeSection = ref(sections[0]?.id || '')

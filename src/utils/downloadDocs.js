@@ -23,6 +23,7 @@ import doc19 from '@/docs/19-異動紀錄功能代碼.md?raw'
 import doc20 from '@/docs/20-DBA交付包.md?raw'
 import doc21 from '@/docs/21-權限問題排查.md?raw'
 import doc22 from '@/docs/22-簽章與憑證.md?raw'
+import doc23 from '@/docs/23-對外連線.md?raw'
 
 // 附件：非 .md 的可取用範本
 import launchJson from '@/docs/assets/launch.json?raw'
@@ -35,7 +36,7 @@ import updateSkill from '@/docs/assets/rdss-guide-update/SKILL.md?raw'
 import updateSkillMetadata from '@/docs/assets/rdss-guide-update/agents/openai.yaml?raw'
 import updateUsage from '@/docs/assets/guide-update-usage.md?raw'
 
-export const guideVersion = '2026-12-17'
+export const guideVersion = '2026-12-18'
 
 // 站台入口已統一驗證；下載固定收錄全部既有 MD 與附件。
 const docs = [
@@ -59,7 +60,8 @@ const docs = [
   { name: '19-異動紀錄功能代碼.md', content: doc19 },
   { name: '20-DBA交付包.md', content: doc20 },
   { name: '21-權限問題排查.md', content: doc21 },
-  { name: '22-簽章與憑證.md', content: doc22 }
+  { name: '22-簽章與憑證.md', content: doc22 },
+  { name: '23-對外連線.md', content: doc23 }
 ]
 
 // 非 .md 的附件，放在 ZIP 內的 assets/ 子資料夾
