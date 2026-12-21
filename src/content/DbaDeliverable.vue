@@ -49,7 +49,7 @@
         <li>負責人用下面的制式訊息通知 DBA，訊息裡給版號，附上交付包。</li>
         <li>DBA 把板橋 SIT <code>rdss</code> 的 18 張表備份到新的資料夾 <code>固化&lt;月日&gt;_&lt;版號&gt;</code>。</li>
         <li>DBA 在 <code>rdss</code> 跑驗收查詢（「測試環境」頁），結果存一份放進同一個資料夾。</li>
-        <li>DBA 回覆負責人：版號、備份日期時間、資料夾名稱。負責人同一天更新兩份紀錄：<code>CHANGELOG.md</code> 記一筆；<code>RDSS_Task_Tracker\dba\固化清單.md</code> 的版號表加一列、改「最後更新」日期。</li>
+        <li>DBA 回覆負責人：版號、備份日期時間、資料夾名稱。負責人同一天更新兩份紀錄：<code>CHANGELOG.md</code> 記一筆；<code>RDSS_Task_Tracker\dba\固化清單_v&lt;版號&gt;.md</code> 的版號表加一列、改「最後更新」日期，檔名改成新版號（<code>git mv</code>，不另存新檔）。</li>
       </ol>
       <p style="margin-bottom: 16px;">各日期的乾淨備份不用因為版號變了而重做。SE 換資料時自己拿版號最大的固化清單，所以 DBA 不用另外通知 SE。</p>
       <p style="margin-bottom: 8px;"><strong>給 DBA 的制式訊息</strong>（把 <code>【】</code> 換成這次的內容，附上交付包 zip 一起傳）</p>
