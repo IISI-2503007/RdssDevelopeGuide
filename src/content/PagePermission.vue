@@ -554,8 +554,8 @@ if (accountDetails.isRdssOffice()) {
         <li>正式上線搬資料當天，業務身分用搬移當天的舊系統角色表重載一次。</li>
       </ul>
 
-      <p style="margin-bottom: 8px; font-weight: 600;">板橋 SIT 的 18 張不覆蓋表有更新時（2026-12-11）</p>
-      <p style="margin-bottom: 0;">頁面清單、授權、設定檔、角色表都在 18 張不覆蓋表內。板橋 SIT（資料庫 <code>rdss</code>）任何一張有更新，負責人通知 DBA 把 18 張表備份一次當最新版本，並給一個版號（流水號 <code>v1</code>、<code>v2</code>…，2026-12-16 起，見第 20 章）；DBA 記錄備份日期時間與原因，負責人在 <code>CHANGELOG.md</code> 記同一筆。各環境補 18 張表時只用最新版本。細節見第 17 章與「測試環境」頁。</p>
+      <p style="margin-bottom: 8px; font-weight: 600;">板橋 SIT 的固化清單有更新時（2026-12-11）</p>
+      <p style="margin-bottom: 0;">頁面清單、授權、設定檔、角色表都在固化清單內。板橋 SIT（資料庫 <code>rdss</code>）任何一張有更新，負責人通知 DBA 把 18 張表備份一次當最新版本，並給一個版號（流水號 <code>v1</code>、<code>v2</code>…，2026-12-16 起，見第 20 章）；DBA 記錄備份日期時間與原因，負責人在 <code>CHANGELOG.md</code> 記同一筆。各環境補 18 張表時只用最新版本。細節見第 17 章與「測試環境」頁。</p>
     </div>
 
     <!-- 常見錯誤 -->

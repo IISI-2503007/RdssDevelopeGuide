@@ -10,9 +10,9 @@
           <li>PG 依本章做出交付包（一個 zip），先在板橋 SIT 試跑（<code>@Apply=0</code>，不寫入），並對過本章最後的「交付前檢查清單」。</li>
           <li>看目標表決定誰在板橋 SIT 執行、包交給誰：
             <ul style="margin: 4px 0; padding-left: 20px; list-style: disc;">
-              <li><strong>在 18 張不覆蓋表</strong>：<strong>PG 自己</strong>在板橋 SIT 執行（試跑 → <code>@Apply=1</code> → 驗證），結果寫進執行單，再把包交給 <strong>alvis.wu</strong> 覆核（不在時交 SA）。alvis.wu 覆核後通知 DBA 同步其他板橋環境，並給一個新的 18 張表版號，請 DBA 把板橋 SIT 的 18 張表備份一次當最新版本（2026-12-11 起；版號 2026-12-16 起，見下一段）。</li>
+              <li><strong>在固化清單</strong>：<strong>PG 自己</strong>在板橋 SIT 執行（試跑 → <code>@Apply=1</code> → 驗證），結果寫進執行單，再把包交給 <strong>alvis.wu</strong> 覆核（不在時交 SA）。alvis.wu 覆核後通知 DBA 同步其他板橋環境，並給一個新的 18 張表版號，請 DBA 把板橋 SIT 的 18 張表備份一次當最新版本（2026-12-11 起；版號 2026-12-16 起，見下一段）。</li>
               <li><strong>其他</strong>（一般資料表的修正、改資料表結構）：PG 只試跑，不寫入。包交給 <strong>DBA</strong>，同一則訊息副本給 alvis.wu（不在時副本給 SA）。DBA 執行板橋環境，含板橋 SIT。</li>
-              <li>PG 可以自己在板橋 SIT 寫入的只有不覆蓋表。同一個任務同時改到兩種表時，分成兩包。</li>
+              <li>PG 可以自己在板橋 SIT 寫入的只有固化清單的表。同一個任務同時改到兩種表時，分成兩包。</li>
             </ul>
           </li>
           <li>交付的訊息附一句話：改了什麼、為什麼（有 Jira 單就附單號）、哪些環境要跑、什麼時候要生效。</li>
@@ -25,8 +25,8 @@
 
     <!-- 18 張表版號 -->
     <div style="margin-bottom: 32px;">
-      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">18 張不覆蓋表的版號（2026-12-16 起；2026-12-17 開會改成 SE 自己套固化清單）</h3>
-      <p style="margin-bottom: 12px;">板橋 SIT（資料庫 <code>rdss</code>）的 18 張不覆蓋表是各環境補表的基準。18 張表的備份也叫「固化清單」。每更新一次就給一個版號，負責人、DBA、SE 都用版號溝通，不說「最新的那份」。</p>
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">固化清單的版號（2026-12-16 起；2026-12-17 開會改成 SE 自己套固化清單）</h3>
+      <p style="margin-bottom: 12px;">「固化清單」是板橋 SIT（資料庫 <code>rdss</code>）倒資料時不能被覆蓋的 18 張表（以前叫「18 張不覆蓋表」），也是 DBA 每一版的備份，是各環境補表的基準。每更新一次就給一個版號，負責人、DBA、SE 都用版號溝通，不說「最新的那份」。</p>
       <div class="table-wrap" style="margin-bottom: 16px;">
         <table>
           <thead><tr><th style="width: 180px;">項目</th><th>規則</th></tr></thead>
@@ -49,12 +49,12 @@
         <li>負責人用下面的制式訊息通知 DBA，訊息裡給版號，附上交付包。</li>
         <li>DBA 把板橋 SIT <code>rdss</code> 的 18 張表備份到新的資料夾 <code>固化&lt;月日&gt;_&lt;版號&gt;</code>。</li>
         <li>DBA 在 <code>rdss</code> 跑驗收查詢（「測試環境」頁），結果存一份放進同一個資料夾。</li>
-        <li>DBA 回覆負責人：版號、備份日期時間、資料夾名稱。負責人記進 <code>CHANGELOG.md</code>。</li>
+        <li>DBA 回覆負責人：版號、備份日期時間、資料夾名稱。負責人同一天更新兩份紀錄：<code>CHANGELOG.md</code> 記一筆；<code>RDSS_Task_Tracker\dba\固化清單.md</code> 的版號表加一列、改「最後更新」日期。</li>
       </ol>
       <p style="margin-bottom: 16px;">各日期的乾淨備份不用因為版號變了而重做。SE 換資料時自己拿版號最大的固化清單，所以 DBA 不用另外通知 SE。</p>
       <p style="margin-bottom: 8px;"><strong>給 DBA 的制式訊息</strong>（把 <code>【】</code> 換成這次的內容，附上交付包 zip 一起傳）</p>
       <pre v-pre style="margin: 0 0 8px; white-space: pre-wrap;"><code>附上 【交付包編號】 的交付包。這包已經在板橋 SIT 執行完，結果寫在執行單裡。其他板橋環境：【照執行單環境表執行／不用跑】。
-這次改到 【資料表英文名稱（中文說明），例：RDSYS_USER_TO_RXLE（角色表）】，它是 18 張不覆蓋表之一。板橋 SIT 的 18 張表從今天起是新版本，版號 【v數字】。
+這次改到 【資料表英文名稱（中文說明），例：RDSYS_USER_TO_RXLE（角色表）】，它在固化清單裡。板橋 SIT 的固化清單從今天起是新版本，版號 【v數字】。
 
 再麻煩協助做兩件事：
 1. 把板橋 SIT rdss 的 18 張表備份到「固化處理」底下的新資料夾 固化【月日】_【v數字】。
@@ -65,7 +65,7 @@
     <!-- 分類 -->
     <div style="margin-bottom: 32px;">
       <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">第一步：分類</h3>
-      <p style="margin-bottom: 12px;">DBA 會把板橋 SIT 的資料整批倒進其他測試環境（<strong>倒資料</strong>）。有些表倒資料時不會被覆蓋（第 17 章的 18 張不覆蓋表），改這些表要在每個環境各下一次 SQL（<strong>固化</strong>）。同一支 SQL 要交給誰、要跑幾個環境，看的是目標表：</p>
+      <p style="margin-bottom: 12px;">DBA 會把板橋 SIT 的資料整批倒進其他測試環境（<strong>倒資料</strong>）。有些表倒資料時不會被覆蓋（第 17 章的固化清單，18 張表），改這些表要在每個環境各下一次 SQL（<strong>固化</strong>）。同一支 SQL 要交給誰、要跑幾個環境，看的是目標表：</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -87,9 +87,9 @@
         </table>
       </div>
       <p style="margin: 16px 0 8px;"><strong>執行單的第一行就寫分類與理由</strong>，例如：</p>
-      <pre style="margin: 0 0 12px;"><code>B. 要固化:MAIL_TEMPLATE 在不覆蓋表清單,倒資料不會帶過去,各環境要分別下 SQL。</code></pre>
+      <pre style="margin: 0 0 12px;"><code>B. 要固化:MAIL_TEMPLATE 在固化清單,倒資料不會帶過去,各環境要分別下 SQL。</code></pre>
       <p style="margin-bottom: 12px;">一包裡同時有兩種分類時，第一行逐項寫出哪張表屬於哪一類。</p>
-      <p style="margin-bottom: 8px;">18 張不覆蓋表（清單與各表註記以第 17 章為準）：</p>
+      <p style="margin-bottom: 8px;">固化清單的 18 張表（清單與各表註記以第 17 章為準）：</p>
       <p style="margin-bottom: 12px; line-height: 2;">
         <code v-for="t in protectedTables" :key="t" style="background: var(--c-bg-gray-100); padding: 2px 6px; border-radius: 4px; margin-right: 6px; display: inline-block;">{{ t }}</code>
       </p>
@@ -302,7 +302,7 @@ END CATCH;</code></pre>
       </article>
       <p style="margin: 12px 0 8px;">板橋 SIT 一律由 PG 先試跑：<code>@Apply=0</code>，確認回 <code>DRY_RUN_ROLLED_BACK</code> 與預期筆數，把筆數寫進執行單當參考值。</p>
       <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
-        <li>不覆蓋表：PG 接著自己 <code>@Apply=1</code> 執行、跑驗證，把板橋 SIT 那列寫成「已執行」。</li>
+        <li>固化清單的表：PG 接著自己 <code>@Apply=1</code> 執行、跑驗證，把板橋 SIT 那列寫成「已執行」。</li>
         <li>其他的表：PG 到試跑為止，寫入交給 DBA。</li>
         <li>板橋 SIT 以外的環境，PG 都不自己執行。</li>
       </ul>
@@ -363,10 +363,10 @@ END CATCH;</code></pre>
 
 <script setup>
 const categories = [
-  { name: 'A. 倒資料會帶過去', when: '改的是資料，目標表不在 18 張不覆蓋表', to: 'DBA', todo: '板橋 SIT 一次。下次倒資料會帶到其他環境；其他板橋環境要在倒資料前就生效，執行單列出來各跑一次。' },
-  { name: 'B. 要固化', when: '改的是資料，目標表在 18 張不覆蓋表', to: 'PG 自己在板橋 SIT 執行後，交 alvis.wu 覆核', todo: '每個環境各一次：板橋 SIT、板橋 UAT、資服司 UAT，正式環境上線時。' },
+  { name: 'A. 倒資料會帶過去', when: '改的是資料，目標表不在固化清單', to: 'DBA', todo: '板橋 SIT 一次。下次倒資料會帶到其他環境；其他板橋環境要在倒資料前就生效，執行單列出來各跑一次。' },
+  { name: 'B. 要固化', when: '改的是資料，目標表在固化清單', to: 'PG 自己在板橋 SIT 執行後，交 alvis.wu 覆核', todo: '每個環境各一次：板橋 SIT、板橋 UAT、資服司 UAT，正式環境上線時。' },
   { name: 'C. 改資料表結構', when: '加欄位、建表、改型別（DDL）', to: 'DBA', todo: '倒資料不會改結構，每個環境各一次。' },
-  { name: 'D. 每次倒完資料後重跑', when: '目標表會被倒資料蓋回舊值，但該環境每次都需要這個值', to: '有不覆蓋表交 alvis.wu，否則交 DBA', todo: '該環境每次倒完資料後一次。' }
+  { name: 'D. 每次倒完資料後重跑', when: '目標表會被倒資料蓋回舊值，但該環境每次都需要這個值', to: '有固化清單的表交 alvis.wu，否則交 DBA', todo: '該環境每次倒完資料後一次。' }
 ]
 
 const protectedTables = [
@@ -398,7 +398,7 @@ const sheetSections = [
 ]
 
 const environments = [
-  { env: '板橋 SIT', host: '104.199.162.243', db: 'rdss', server: 'ff987e01f09eba3', who: '不覆蓋表：PG 自己。其他：DBA（PG 只試跑）' },
+  { env: '板橋 SIT', host: '104.199.162.243', db: 'rdss', server: 'ff987e01f09eba3', who: '固化清單的表：PG 自己。其他：DBA（PG 只試跑）' },
   { env: '板橋 UAT', host: '104.199.162.243', db: 'rdss_n', server: 'ff987e01f09eba3', who: 'DBA' },
   { env: '板橋分期測試', host: '104.199.162.243', db: 'rdss_0101、rdss_0415、rdss_0620、rdss_0924', server: 'ff987e01f09eba3', who: 'DBA' },
   { env: '資服司 UAT（rdssuat）', host: '10.193.15.100', db: 'rdss', server: '執行前由執行的人查', who: 'PG 不用處理，由 alvis.wu 協調' },
@@ -410,7 +410,7 @@ const checklist = [
   '五個檔齊全，檔名照規則',
   '環境表有板橋 SIT、板橋 UAT、資服司 UAT、正式四列，每列有實值、現況、狀態、由誰執行',
   'forward 有主機／資料庫檢查、@Apply、交易、自我檢查、結果列，可重複執行',
-  'forward 在板橋 SIT 試跑過，結果寫進執行單；不覆蓋表的包已在板橋 SIT 執行並驗證通過',
+  'forward 在板橋 SIT 試跑過，結果寫進執行單；固化清單的包已在板橋 SIT 執行並驗證通過',
   'verification 是唯讀，最後回 PASS／FAIL',
   'rollback 可用，或已寫明為什麼不提供',
   '步驟是「第 N 步」，每步寫了應該看到什麼',

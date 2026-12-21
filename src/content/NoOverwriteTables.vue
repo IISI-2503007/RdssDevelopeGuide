@@ -1,6 +1,6 @@
 <template>
   <div>
-    <p class="muted" style="margin-bottom: 24px;">DBA 倒資料時不會被來源環境覆蓋的 18 張表。改這些表要「固化」：SIT 跑完後，板橋 UAT、資服司 UAT 與正式環境都要各自再跑一次 SQL。</p>
+    <p class="muted" style="margin-bottom: 24px;">固化清單：DBA 倒資料時不會被來源環境覆蓋的 18 張表（以前叫「18 張不覆蓋表」）。改這些表要「固化」：SIT 跑完後，板橋 UAT、資服司 UAT 與正式環境都要各自再跑一次 SQL。</p>
 
     <!-- 結論 -->
     <div style="margin-bottom: 32px;">
@@ -10,14 +10,14 @@
           <li><strong>DBA 執行 SIT 倒資料、資料匯入或環境資料更新時，下列 18 張表不得由來源環境資料覆蓋</strong>，保留 SIT 既有內容，以專案團隊在 SIT 建立及維護的資料為基準。</li>
           <li>這些表承載系統參數、權限設定、首頁輪播、單位代碼、排程、郵件與檔案管理等基礎設定資料。</li>
           <li>另 11 張 <code>QRTZ_*</code> 表沿用 DBA 既有排除腳本一併排除，但新後端 Quartz 以記憶體 JobStore 執行、不讀不寫這 11 張，不需固化（合計 29 張，與 DBA 排除腳本一致）。</li>
-          <li>紀錄日期 2026-09-04；最後更新 2026-11-05（新增戶役政系統資料交換選單複查；2026-10-30 新增受訓前役男 24 角色複查；2026-10-13 QRTZ_* 改列不需固化、補排程開關 SCHEDULE_* 複查）。來源：<code>RDSS_WORK_HELPER/RDSS_Task_Tracker/dba/20261105_SIT資料匯入不覆蓋表清單.md</code>。</li>
+          <li>紀錄日期 2026-09-04；最後更新 2026-12-21（改稱固化清單；版號 v1～v3 與 DBA 放置位置見第 20 章；之前 2026-11-05 新增戶役政系統資料交換選單複查；2026-10-30 新增受訓前役男 24 角色複查；2026-10-13 QRTZ_* 改列不需固化、補排程開關 SCHEDULE_* 複查）。來源：<code>RDSS_WORK_HELPER/RDSS_Task_Tracker/dba/固化清單.md</code>。</li>
         </ul>
       </article>
     </div>
 
     <!-- 18 張表 -->
     <div style="margin-bottom: 32px;">
-      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">不覆蓋表清單（18 張）</h3>
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">固化清單（18 張不覆蓋表）</h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -203,7 +203,7 @@ WHERE S_CODE = '【S_CODE】';</code></pre>
       <p style="margin-bottom: 12px;">後端確認下列 11 張 Quartz 表不再使用，由原 29 張清單移除；其餘 18 張維持原保留規則。</p>
       <p style="margin-bottom: 12px;"><code>QRTZ_BLOB_TRIGGERS</code>、<code>QRTZ_CALENDARS</code>、<code>QRTZ_CRON_TRIGGERS</code>、<code>QRTZ_FIRED_TRIGGERS</code>、<code>QRTZ_JOB_DETAILS</code>、<code>QRTZ_LOCKS</code>、<code>QRTZ_PAUSED_TRIGGER_GRPS</code>、<code>QRTZ_SCHEDULER_STATE</code>、<code>QRTZ_SIMPLE_TRIGGERS</code>、<code>QRTZ_SIMPROP_TRIGGERS</code>、<code>QRTZ_TRIGGERS</code></p>
       <ul style="margin: 0; padding-left: 20px; line-height: 1.8;">
-        <li><code>JOB_QUARTZ</code> 不屬於這 11 張，仍列入不覆蓋清單。</li>
+        <li><code>JOB_QUARTZ</code> 不屬於這 11 張，仍列在固化清單。</li>
         <li>只調整倒資料的排除範圍，不要求刪表或清空現行資料，也不要求匯入來源環境的 Quartz 排程資料。</li>
       </ul>
     </div>
@@ -250,7 +250,7 @@ WHERE S_CODE = '【S_CODE】';</code></pre>
           <li>「不覆蓋」是指不可因一般倒資料而以其他環境內容取代 SIT 既有資料；經核准的功能異動或專案資料調整不在此限。</li>
           <li>若作業方式無法直接排除，先備份 SIT 既有內容，作業後完整還原並驗證，不可直接沿用來源環境資料。</li>
           <li>作業完成後至少複查五件事：<code>IS_TESTING</code> 仍為 Y、兩筆 <code>PTM_*_WEB_API_URL</code> 仍為 ncauat 測試機網址、<code>SCHEDULE_RUN_HOST</code> 仍為該環境主機 hostname、六項選單權限仍掛 24 且受訓役男帳號皆有 24 角色、戶役政系統資料交換選單（<code>PTM_0906</code>）仍存在且掛角色 2。</li>
-          <li><code>ACCOUNT</code> 不在不覆蓋清單，倒資料後要重跑一次「入營日已過的受訓役男 19→18」修正並對新進來的未入營 19 帳號補 24，否則 KAN-2054 現象會回來。</li>
+          <li><code>ACCOUNT</code> 不在固化清單，倒資料後要重跑一次「入營日已過的受訓役男 19→18」修正並對新進來的未入營 19 帳號補 24，否則 KAN-2054 現象會回來。</li>
           <li>清單有增減時，同步更新來源 md、本頁與第 20 章「DBA 交付包」的 18 張表名，並註記異動日期。</li>
         </ol>
       </article>
