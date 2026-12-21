@@ -36,7 +36,7 @@ import updateSkill from '@/docs/assets/rdss-guide-update/SKILL.md?raw'
 import updateSkillMetadata from '@/docs/assets/rdss-guide-update/agents/openai.yaml?raw'
 import updateUsage from '@/docs/assets/guide-update-usage.md?raw'
 
-export const guideVersion = '2026-12-18'
+export const guideVersion = '2026-12-21'
 
 // 站台入口已統一驗證；下載固定收錄全部既有 MD 與附件。
 const docs = [

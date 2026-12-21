@@ -6,7 +6,7 @@
 
     <div class="callout" style="margin-bottom: 24px; background: var(--c-bg-green-50); border-color: var(--c-border-green-300);">
       <p style="color: var(--c-text-green-800); margin: 0; line-height: 1.8;">
-        <strong>核心原則：</strong>在個人分支整合最新 <code>main</code> 並完成驗證，只推送已驗證的 commit SHA；任何拒絕、衝突或異常差異都停止，絕不強制推送。
+        <strong>核心原則：</strong>在個人分支整合最新 <code>main</code> 並完成驗證，只推送已驗證的 commit SHA；任何拒絕、衝突或異常差異都停止，<code>main</code> 與 <code>freeze</code> 絕不強制推送。
       </p>
     </div>
 
@@ -42,6 +42,59 @@ git config --local rdss.developerName "&lt;開發者姓名&gt;"</pre>
           </ul>
         </article>
       </div>
+    </section>
+
+    <section style="margin-bottom: 32px;">
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">強制推送的界線與 freeze 凍版分支</h3>
+      <div class="table-wrap" style="margin-bottom: 18px;">
+        <table>
+          <thead><tr><th>分支</th><th>可不可以強制推送</th><th>說明</th></tr></thead>
+          <tbody>
+            <tr><td><code>main</code></td><td>不可以</td><td>所有人共用的主線，任何情況都不強推</td></tr>
+            <tr><td><code>freeze</code></td><td>不可以</td><td>凍版分支，只由 alvis 維護</td></tr>
+            <tr><td>自己的個人分支</td><td>可以，自行負責</td><td>只影響自己的分支；強推前確認沒有人拿這條分支當基礎</td></tr>
+            <tr><td>別人的個人分支</td><td>不可以</td><td>不推、不強推別人的分支</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <h3>強制推送</h3>
+          <ul>
+            <li>上板流程裡推個人分支與 <code>main</code> 的兩個 push 仍然只用一般 push。</li>
+            <li>個人分支強推過之後要上板，先整理到包含最新 <code>main</code>，再照標準流程走。</li>
+            <li>上板時 <code>main</code> 的 push 被拒絕，回到同步步驟重來；不可用強推解決。</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>freeze 凍版分支</h3>
+          <ul>
+            <li>前端、後端各一條，是對外交代用的凍版版本。</li>
+            <li>只由 alvis 維護。其他人不推、不在上面 commit、不從它開分支修正。</li>
+            <li>修正照舊進 <code>main</code>；<code>freeze</code> 只在指定時才更新到 <code>main</code> 當時最新的 commit。</li>
+            <li>誤推到 <code>freeze</code> 時不要自己退回或強推，通知 alvis 處理。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section style="margin-bottom: 32px;">
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">Git 使用情況健檢</h3>
+      <p style="color: var(--c-text-slate-500); line-height: 1.8; margin-bottom: 12px;">
+        用唯讀的 git 指令定期檢查兩個 repository 有沒有照本章在走。
+      </p>
+      <ol style="line-height: 1.9;">
+        <li><code>main</code>、<code>freeze</code> 有沒有被強制更新。</li>
+        <li><code>freeze</code> 的位置與維護紀錄是否相同，有沒有不在 <code>main</code> 裡的 commit。</li>
+        <li>個人分支有沒有放很久還沒進 <code>main</code> 的 commit。</li>
+        <li>有沒有在本機 <code>main</code> 上合併再推上去的痕跡。</li>
+        <li>commit 訊息是否以 <code>[模組代號][開發者姓名]</code> 開頭。</li>
+        <li>進 <code>main</code> 的 commit 有沒有帶到禁止提交的檔案。</li>
+        <li>有沒有名單以外的新分支。</li>
+      </ol>
+      <p style="color: var(--c-text-slate-500); line-height: 1.8; margin-top: 12px;">
+        個人分支被強制更新、個人分支落後 <code>main</code> 幾筆只列數字，不算異常。遠端分支保護設定要有 repository 管理權限才看得到，健檢不查，由管理者另外確認。
+      </p>
     </section>
 
     <section style="margin-bottom: 32px;">

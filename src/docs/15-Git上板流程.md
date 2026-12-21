@@ -20,7 +20,7 @@
   → 確認該 SHA 已存在於遠端 main
 ```
 
-任何拒絕、衝突、驗證失敗或異常差異都必須停止；禁止 force push。
+任何拒絕、衝突、驗證失敗或異常差異都必須停止；`main` 與 `freeze` 禁止 force push。
 
 ## 適用範圍與授權
 
@@ -72,13 +72,48 @@ Repository 管理者必須確認遠端 `main`：
 
 ## 絕對禁止事項
 
-- 禁止 `git push --force`、`git push --force-with-lease` 或其他強制更新。
-- 禁止刪除遠端 `main`。
+- 禁止對 `main`、`freeze` 執行 `git push --force`、`git push --force-with-lease` 或其他強制更新。
+- 禁止強制更新別人的個人分支。
+- 禁止刪除遠端 `main`、`freeze`。
 - 禁止以 `reset --hard`、`clean`、rebase、amend 等方式改寫已推送的 `main`。
 - 禁止在本機 `main` 建立個人 commit 或 merge commit。
 - 禁止盲目使用 `git add .`、`git add -A` 或 `git add -u`。
 - 禁止提交密碼、私鑰、token、`.env`、`.env.*`、本機設定、`application-local.yml`、`target/`、`dist/` 或 `node_modules/`。
 - 同步或 push 遭拒時禁止繞過保護。
+
+## 強制推送的界線（2026-12-21）
+
+| 分支 | 可不可以強制推送 | 說明 |
+|---|---|---|
+| `main` | 不可以 | 所有人共用的主線，任何情況都不強推 |
+| `freeze` | 不可以 | 凍版分支，見下一節 |
+| 自己的個人分支 | 可以，自行負責 | 只影響自己的分支；強推前確認沒有人拿這條分支當基礎 |
+| 別人的個人分支 | 不可以 | 不推、不強推別人的分支 |
+
+- 上板流程裡推個人分支與 `main` 的那兩個 push 仍然只用一般 push。個人分支強推過之後要上板，先把個人分支整理到包含最新 `main`，再照標準流程走。
+- 上板時 `main` 的 push 被拒絕，代表別人先上板了，回到同步步驟重來；不可用強推解決。
+
+## freeze 凍版分支（2026-12-21）
+
+前端、後端各有一條 `freeze` 分支，是對外交代用的凍版版本。
+
+- `freeze` 只由 alvis 維護。其他人不推、不在上面 commit、不從它開分支修正。
+- 修正照舊在個人分支做、進 `main`。`freeze` 只在指定時才更新到 `main` 當時最新的 commit，所以 `freeze` 上的內容一定也在 `main` 裡。
+- 誤推到 `freeze` 時不要自己退回或強推，通知 alvis 處理。
+
+## Git 使用情況健檢（2026-12-21）
+
+用唯讀的 git 指令定期檢查兩個 repository 有沒有照本章在走。檢查項目：
+
+1. `main`、`freeze` 有沒有被強制更新。
+2. `freeze` 的位置與維護紀錄是否相同，有沒有不在 `main` 裡的 commit。
+3. 個人分支有沒有放很久還沒進 `main` 的 commit。
+4. 有沒有在本機 `main` 上合併再推上去的痕跡。
+5. commit 訊息是否以 `[模組代號][開發者姓名]` 開頭。
+6. 進 `main` 的 commit 有沒有帶到禁止提交的檔案。
+7. 有沒有名單以外的新分支。
+
+個人分支被強制更新、個人分支落後 `main` 幾筆只列數字，不算異常。遠端分支保護設定要有 repository 管理權限才看得到，健檢不查，由管理者另外確認。
 
 ## Commit 規則
 
