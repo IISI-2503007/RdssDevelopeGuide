@@ -1,0 +1,2 @@
+# 由 scripts/color-tokens.py 產生的檔固定用 LF,重產後才不會被標成已修改
+src/color-tokens.css text eol=lf
