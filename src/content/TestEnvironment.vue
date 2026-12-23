@@ -118,8 +118,48 @@
         <li>板橋資料庫主機上沒有 11/4、12/9 專用的資料庫。這兩個日期是借用現有資料庫做出乾淨備份，備份完就還回去，所以在板橋找不到一個固定的資料庫可以對照。</li>
         <li><strong>兩個環境的資料對不起來時，先確認對照的是不是同一個資料日期。</strong>資服司 UAT 現在是哪一天的資料，看最近一次回傳的「資服司還原確認表」。板橋 SIT（<code>rdss</code>）不是任何一個日期的乾淨資料。日期不同，筆數與內容本來就不一樣。</li>
         <li>同一個日期還對不起來，請 SE 在資服司跑唯讀查詢（只回筆數），跟板橋同一個日期的資料庫比。資服司環境一律找 SE，不找 DBA。</li>
-        <li><strong>日期資料的用人單位地址是測試用的假資料</strong>，郵遞區號都是 100，依縣市統計只會出現臺北市一筆。要看多個縣市，用板橋 SIT 或板橋 UAT。</li>
+        <li><strong>日期資料的用人單位地址是測試用的假資料</strong>，郵遞區號都是 100，依縣市統計只會出現臺北市一筆。要看多個縣市，用板橋 SIT（板橋 UAT 在 2026-12-17 重建後也是遮過的資料）。其他被遮的資料見下一段「哪些環境的個資是遮過的」。</li>
         <li>發生過的例子收在本頁「資服司換資料流程與檢核表」最下面的「實際發生過的例子」。</li>
+      </ul>
+    </div>
+
+    <div style="margin-bottom: 32px;">
+      <h3 style="font-size: 1.3rem; margin-bottom: 16px; color: var(--c-text-indigo-600);">哪些環境的個資是遮過的（2026-12-23 查板橋資料庫）</h3>
+      <p class="muted" style="margin-bottom: 16px;">下列有遮的環境，資料庫裡的個資已經換成假資料。頁面上看到「陳ＯＸ」「ＸＸ路999號」「02-1234-5678」這類內容，是資料本來就這樣，不是程式問題。是不是倒資料時一起做的、完整範圍有哪些，跟 DBA 確認中。</p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th>環境</th><th>資料庫</th><th>個資</th></tr></thead>
+          <tbody>
+            <tr><td>板橋 SIT</td><td><code>rdss</code></td><td><strong>真實資料</strong></td></tr>
+            <tr><td>板橋 UAT</td><td><code>rdss_n</code></td><td>遮過。2026-12-15 查時還是真實地址，2026-12-17 重建之後是遮過的</td></tr>
+            <tr><td>板橋四組日期資料庫</td><td><code>rdss_0101</code>、<code>rdss_0415</code>、<code>rdss_0620</code>、<code>rdss_0924</code></td><td>遮過，遮法與板橋 UAT 相同</td></tr>
+            <tr><td>資服司 UAT</td><td>—</td><td>2026-12-15 查 11/4 資料，用人單位地址是假資料；其他欄位沒有查過，要查請 SE 跑唯讀查詢</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-bottom: 8px;"><strong>遮了哪幾類資料</strong></p>
+      <div class="table-wrap" style="margin-bottom: 16px;">
+        <table>
+          <thead><tr><th style="width: 260px;">資料</th><th>在有遮的環境會看到什麼</th></tr></thead>
+          <tbody>
+            <tr><td>人的姓名（帳號、役男、聯絡人、負責人、主管）</td><td>只留第一個字，例「陳ＯＸ」「林ＯＯ」；英文姓名例「MＯＯ」</td></tr>
+            <tr><td>單位名稱、研發部門名稱</td><td>中間的字被換掉，例「(測)勤Ｏ國Ｘ科技股份有限公司」「研ＯＯ」</td></tr>
+            <tr><td>地址</td><td>「ＸＸ里99鄰ＸＸ路999號」這類，或整欄都是「(100)臺北...」</td></tr>
+            <tr><td>電話、手機、傳真</td><td><code>02-1234-5678</code>、<code>0987-654321</code>、<code>02-9876-5432</code></td></tr>
+            <tr><td>Email</td><td><code>A.B.C@XXX.YYY.ZZZ</code></td></tr>
+            <tr><td>郵局局號、郵局帳號</td><td><code>1234567</code></td></tr>
+            <tr><td>護照號碼</td><td>已換掉，跟板橋 SIT 的值不同</td></tr>
+            <tr><td>統編</td><td><code>PLAN_ASK_DATA</code>、<code>ACTIVITY_SESSION_SIGNUP</code> 是 <code>12345678</code>；<code>ACCOUNT_UNIT</code> 的統編沒有遮</td></tr>
+            <tr><td>生日</td><td><code>STUDENT_RESUME_LOG</code>、<code>STUDENT_RESUME_HISTORY</code>、<code>WORK_PROOF</code> 的日一律是 1 號；<code>ACCOUNT_RESUME</code> 的生日沒有改</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-bottom: 8px;"><strong>測試時要注意</strong></p>
+      <ul style="padding-left: 20px; line-height: 1.9;">
+        <li><strong>要比對真實的基本資料，只能用板橋 SIT。</strong>在有遮的環境比對姓名、地址、電話、Email，一定對不起來。</li>
+        <li><strong>用姓名或單位名稱查詢、比對會對不上。</strong>同一個人在不同資料表的假姓名也可能不同（例如一邊是「測ＯＯ」，另一邊是「測ＯＸ」）。改用帳號查。</li>
+        <li><strong>原本沒填的欄位也會有假值。</strong>例如帳號的傳真、支票寄送地址，在板橋 SIT 大多是空的，在有遮的環境每一筆都有值。「沒填」的情境在這些環境測不準。</li>
+        <li>有遮的資料表與欄位明細（目前查到 51 張表）跟 DBA 確認中，確認後補在這一頁。現在要知道某張表有沒有遮，問負責人。</li>
       </ul>
     </div>
 
@@ -270,7 +310,7 @@ ORDER BY 1;</code></pre>
             <tbody>
               <tr><td>2026-12-11</td><td>資服司 UAT 還原 6/20 備份後，管理帳號與單位帳號登入出現「帳號尚未設定可使用的系統權限」。</td><td>還原後執行了清空腳本，並用先前留存的表回填，權限資料變回舊的。</td><td>重新還原、不清空、不回填後恢復正常。2026-12-17 起固化清單有版號，SE 只用版號最大的那一版（第 8 步）。</td></tr>
               <tr><td>2026-12-11</td><td>資服司沒辦法從員額申請第一步開始測。</td><td>板橋 6/20 那一份 11/30 建好，12/1 起內部就在上面測試，12/10 才備份交給資服司。備份裡 116 年已經有 18 筆員額申請、審查已確認。</td><td>請 DBA 重做一份。之後每個日期都在沒人測過之前做乾淨備份。</td></tr>
-              <tr><td>2026-12-15</td><td>資服司 UAT 的 11/4 資料，「用人單位區域分佈」報表只有臺北市一筆；開發在板橋 SIT 測有其他縣市。測試人員懷疑角色表與郵遞區號對照表兩邊不一致。</td><td>兩張表兩邊一致。日期資料的用人單位地址是測試用的假資料：地址都是「ＸＸ路999號」、郵遞區號都是 100，所以只會對到臺北市。板橋四組日期資料庫也一樣；板橋 SIT、板橋 UAT 是真實地址。</td><td>不是程式問題，也不是資料少帶，不用改。要看多個縣市，用板橋 SIT 或板橋 UAT。查法：請 SE 跑唯讀查詢，看用人單位的郵遞區號有幾種。</td></tr>
+              <tr><td>2026-12-15</td><td>資服司 UAT 的 11/4 資料，「用人單位區域分佈」報表只有臺北市一筆；開發在板橋 SIT 測有其他縣市。測試人員懷疑角色表與郵遞區號對照表兩邊不一致。</td><td>兩張表兩邊一致。日期資料的用人單位地址是測試用的假資料：地址都是「ＸＸ路999號」、郵遞區號都是 100，所以只會對到臺北市。板橋四組日期資料庫也一樣；當時板橋 SIT、板橋 UAT 是真實地址（板橋 UAT 在 2026-12-17 重建後也變成假資料）。</td><td>不是程式問題，也不是資料少帶，不用改。要看多個縣市，用板橋 SIT。查法：請 SE 跑唯讀查詢，看用人單位的郵遞區號有幾種。</td></tr>
             </tbody>
           </table>
         </div>
