@@ -18,7 +18,7 @@
 
 ---
 
-## 目前章節順序（2026-12-18）
+## 目前章節順序（2026-12-23）
 
 | 順序 | id | 標題 | 元件 |
 | --- | --- | --- | --- |
@@ -45,8 +45,9 @@
 | 21 | `section-21` | 權限問題排查與處理（頁面內容直接取自 `src/docs/21-權限問題排查.md`，只改 md） | PermissionTroubleshoot.vue |
 | 22 | `section-22` | 簽章與憑證（頁面內容直接取自 `src/docs/22-簽章與憑證.md`，只改 md） | SignatureCert.vue |
 | 23 | `section-23` | 對外連線清單（頁面內容直接取自 `src/docs/23-對外連線.md`，只改 md） | ExternalConnections.vue |
-| **24（倒數第二）** | `appendix` | **測試環境** ⚠️ | TestEnvironment.vue |
-| **25（最後）** | `section-last` | **測試帳號** ⚠️ | TestAccounts.vue |
+| 24 | `section-24` | 資服司包版紀錄（僅網站顯示，無對應 .md；資料檔 `src/data/moi-packages.json` 由 `scripts/collect-moi-packages.py` 產生，見維護規則 7） | MoiPackageRecords.vue |
+| **25（倒數第二）** | `appendix` | **測試環境** ⚠️ | TestEnvironment.vue |
+| **26（最後）** | `section-last` | **測試帳號** ⚠️ | TestAccounts.vue |
 
 2026-12-17 起全站改為 `App.vue` 入口統一輸入密碼，取消章節 `protected` 標記與單元驗證。下載固定包含清單中的全部 MD 與附件；僅網站顯示、沒有對應 MD 的章節不另外產出下載檔。章節順序維持上表。
 

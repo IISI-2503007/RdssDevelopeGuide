@@ -94,6 +94,30 @@ node scripts/preview-md-page.mjs "src/docs/21-權限問題排查.md" dist/_previ
 
 ---
 
+## 規則 7：第 24 章「資服司包版紀錄」不手改資料，每次包資服司後重產
+
+第 24 章是給 SE 看的：每次包給資服司（RDSSUAT、RDSSSIT）的 ZIP 檔名、SHA-256、前後端 commit。頁面 `src/content/MoiPackageRecords.vue` 只負責顯示，資料在 `src/data/moi-packages.json`，由腳本從 `C:\IISI\RDSS包版\資服司環境\` 掃出來。
+
+每次包完資服司環境，同一輪做完這四步（PowerShell）：
+
+```powershell
+python -X utf8 scripts\collect-moi-packages.py
+npm run build
+git add src/data/moi-packages.json scripts/moi-packages-notes.json src/utils/downloadDocs.js
+git commit -m "[GUIDE][Alvis][第 24 章:補 <日期> 資服司包版紀錄]"
+git push origin main
+npm run deploy
+```
+
+- 腳本最後一行要是 `OK <批數> 批 …`。出現 `WARN ZIP 現在的 SHA-256 與當時留的雜湊檔不同` 表示歸檔的 ZIP 被動過，先查清楚再上。
+- 沒動過的 ZIP 沿用上次算好的雜湊，所以平常只會重算新的那一包，幾秒就好。
+- 要加備註（例如凍版基準、這一包有什麼部署前要先做的事）寫在 `scripts/moi-packages-notes.json`，鍵是 `<種類>/<批次時間戳>`，種類：`merged`（合併包）、`uat`、`sit`、`sit-proxy-test`。不要直接改 `moi-packages.json`，重產會蓋掉。
+- 早期批次標「推定」的 commit 是用本機 git 記下的「那個時間點 main 在哪」回推的；這種記錄過一陣子會被 git 清掉，所以腳本會沿用資料檔裡已推定的值。**不要刪掉 `moi-packages.json` 重產**，會推不回來。
+- 資料檔不放 IP、主機路徑、帳密（規則 4）；交付說明裡的這類內容只留在 ZIP 裡，不搬上站台。
+- 照規則 1 更新 `guideVersion`。
+
+---
+
 ## 規則 5：顏色一律用色票變數，不寫死色碼（夜晚模式）
 
 站台有白天／夜晚模式（標題列太陽／月亮鈕，`src/utils/theme.js`，html 加 `dark` class）。內容頁的顏色來自 `src/color-tokens.css` 的變數：
