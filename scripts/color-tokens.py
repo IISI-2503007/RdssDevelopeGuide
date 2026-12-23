@@ -40,33 +40,58 @@ ALIAS = {
 }
 NEUTRAL = {"slate", "gray", "neutral"}
 
-# 夜晚模式對應:頁底 slate-900、卡片 slate-800
-DARK_TEXT, DARK_MUTED = "#e2e8f0", "#94a3b8"
-DARK_SURFACE = {"white": "#1e293b", "50": "#1e293b", "100": "#273449", "200": "#334155", "300": "#475569"}
-DARK_NEUTRAL_BORDER = {"50": "#334155", "100": "#334155", "200": "#334155", "300": "#475569"}
+# 夜晚模式(2026-12-23 重排,這幾個值要跟 src/style.css 的 :root.dark 一致):
+# - 底色用偏藍的深灰(色相約 213),不用帶紫的 slate／indigo。
+# - 靛紫(indigo、violet)在夜晚一律改用藍,標題、連結、按鈕才不會偏紫。
+# - 彩色提示框不用整塊深色(深褐、深紅),改成把該色淡淡染在卡片色上,字用偏淡的同色,框線降亮度。
+DARK_BG, DARK_CARD, DARK_RAISED, DARK_DEEP = "#0e1620", "#17212d", "#1e2a38", "#0a1018"
+DARK_BORDER, DARK_BORDER_STRONG = "#2b3a4c", "#3b4c61"
+DARK_TEXT, DARK_MUTED = "#dde5ee", "#93a3b5"
+DARK_SURFACE = {"white": DARK_CARD, "50": DARK_CARD, "100": DARK_RAISED, "200": "#263445", "300": DARK_BORDER_STRONG}
+DARK_NEUTRAL_BORDER = {"50": DARK_BORDER, "100": DARK_BORDER, "200": DARK_BORDER, "300": DARK_BORDER_STRONG}
+DARK_HUE = {"indigo": "blue", "violet": "blue"}
+TINT_BG = {"50": 0.10, "100": 0.15, "200": 0.22, "300": 0.30}   # 該色 500 染在卡片色上的比例
+
+
+def blend(top, base, ratio):
+    """top 以 ratio 的比例蓋在 base 上,回傳 #rrggbb。"""
+    t = [int(top[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(base[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x * ratio + y * (1 - ratio)):02x}" for x, y in zip(t, b))
 
 
 def dark_value(role, hue, shade):
     if hue == "white":
-        return {"bg": DARK_SURFACE["white"], "text": "#ffffff", "border": "#334155"}[role]
+        return {"bg": DARK_SURFACE["white"], "text": "#ffffff", "border": DARK_BORDER}[role]
     n = int(shade)
-    if role == "text":
-        if hue in NEUTRAL:
+    if hue in NEUTRAL:
+        if role == "text":
             return DARK_TEXT if n >= 700 else (DARK_MUTED if n >= 500 else TOKEN2HEX[(hue, shade)])
-        if n >= 600:
+        if role == "bg":
+            # 白天當深色塊用的(700 以上)夜晚改成比頁底更深的一階
+            return DARK_SURFACE.get(shade, DARK_DEEP if n >= 700 else TOKEN2HEX[(hue, shade)])
+        if role == "border":
+            return DARK_NEUTRAL_BORDER.get(shade, TOKEN2HEX[(hue, shade)])
+        raise ValueError(role)
+    hue = DARK_HUE.get(hue, hue)
+    if role == "text":
+        if n >= 700:      # 提示框裡的內文:同色但偏淡,不要整段亮黃、亮紅
+            return blend(TOKEN2HEX[(hue, "300")], DARK_TEXT, 0.5)
+        if n == 600:      # 標題、連結:保留明顯的顏色
             return TOKEN2HEX[(hue, "300")]
         if n == 500:
             return TOKEN2HEX[(hue, "400")]
         return TOKEN2HEX[(hue, shade)]
     if role == "bg":
-        if hue in NEUTRAL:
-            return DARK_SURFACE.get(shade, TOKEN2HEX[(hue, shade)])
-        flip = {"50": "950", "100": "900", "200": "800", "300": "700"}
-        return TOKEN2HEX[(hue, flip[shade])] if shade in flip else TOKEN2HEX[(hue, shade)]
+        if shade in TINT_BG:
+            return blend(TOKEN2HEX[(hue, "500")], DARK_CARD, TINT_BG[shade])
+        return TOKEN2HEX[(hue, shade)]
     if role == "border":
-        if hue in NEUTRAL:
-            return DARK_NEUTRAL_BORDER.get(shade, TOKEN2HEX[(hue, shade)])
-        return TOKEN2HEX[(hue, "700")] if n <= 300 else TOKEN2HEX[(hue, shade)]
+        if n <= 300:
+            return blend(TOKEN2HEX[(hue, "500")], DARK_CARD, 0.40)
+        if n <= 600:
+            return blend(TOKEN2HEX[(hue, "400")], DARK_CARD, 0.65)
+        return TOKEN2HEX[(hue, shade)]
     raise ValueError(role)
 
 
@@ -180,12 +205,18 @@ for hover, kind, hue, shade in sorted(tw, key=lambda t: (t[1], t[2], t[3] or "",
         val = dark_value(kind, "white", "")
     else:
         n = int(shade)
-        if kind == "bg" and n >= 400:
-            continue
-        if kind == "text" and n <= 300:
-            continue
-        if kind == "border" and n >= 400:
-            continue
+        # 白天夜晚同值的不用覆寫;靛紫在夜晚要換成藍,所以每一階都要列
+        if hue not in DARK_HUE:
+            if kind == "bg" and 400 <= n < 700:
+                continue
+            if kind == "bg" and n >= 700 and hue not in NEUTRAL:
+                continue
+            if kind == "text" and n <= 300:
+                continue
+            if kind == "border" and n >= 700:
+                continue
+            if kind == "border" and n >= 400 and hue in NEUTRAL:
+                continue
         val = dark_value(kind, hue, shade)
     name = f"{kind}-{hue}" + (f"-{shade}" if shade else "")
     sel = f".dark .hover\\:{name}:hover" if hover else f".dark .{name}"

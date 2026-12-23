@@ -341,7 +341,7 @@ main.is-scrolling {
 :global(.dark) aside:hover,
 :global(.dark) main:hover,
 :global(.dark) main.is-scrolling {
-  scrollbar-color: #475569 transparent;
+  scrollbar-color: #3b4c61 transparent;
 }
 
 aside::-webkit-scrollbar,
@@ -374,6 +374,6 @@ main::-webkit-scrollbar-thumb:hover {
 :global(.dark) aside:hover::-webkit-scrollbar-thumb,
 :global(.dark) main:hover::-webkit-scrollbar-thumb,
 :global(.dark) main.is-scrolling::-webkit-scrollbar-thumb {
-  background: #475569;
+  background: #3b4c61;
 }
 </style>

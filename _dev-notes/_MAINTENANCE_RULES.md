@@ -123,7 +123,12 @@ npm run deploy
 站台有白天／夜晚模式（標題列太陽／月亮鈕，`src/utils/theme.js`，html 加 `dark` class）。內容頁的顏色來自 `src/color-tokens.css` 的變數：
 
 - 文字 `var(--c-text-<色相>-<深淺>)`、底色 `var(--c-bg-<色相>-<深淺>)`、框線 `var(--c-border-<色相>-<深淺>)`，例如 `color: var(--c-text-blue-800)`、`background: var(--c-bg-amber-100)`。
-- 白天值就是 Tailwind 色票；夜晚值由同色相自動換成深色模式用的深淺（深字換淺字、淺底換深底）。
+- 白天值就是 Tailwind 色票；夜晚值由腳本算出來。
+- 夜晚配色（2026-12-23 使用者要求重排，原本底色偏紫、提示框整塊深褐配亮黃字）：
+  - 底色用偏藍的深灰：頁底 `#0e1620`、卡片 `#17212d`、表頭 `#1e2a38`、框線 `#2b3a4c`、內文 `#dde5ee`。這幾個值在 `src/style.css` 的 `:root.dark` 與 `scripts/color-tokens.py` 的 `DARK_*` 各寫一次，要改兩邊一起改。
+  - 靛紫（indigo、violet）在夜晚一律換成藍，標題、連結、按鈕才不會偏紫。白天不變。
+  - 彩色提示框不用整塊深色，改成把該色淡淡染在卡片色上（10%～30%）；框線降亮度；框裡的內文用偏淡的同色，只有標題、連結（色票 600）保留明顯的顏色。
+  - 改了夜晚對應後跑 `python -X utf8 scripts\check-dark-contrast.py`，要回「全部通過」（每個字色對上頁底、卡片、同色底的對比都在 4.5 以上）。
 
 新增或修改 `src/content/*.vue` 時，**直接寫 `#1e40af` 這種色碼會在夜晚模式看不見**。寫完跑一次：
 

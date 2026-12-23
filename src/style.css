@@ -326,16 +326,17 @@ button:focus-visible {
 }
 
 /* ===== 夜晚模式:html.dark(由 utils/theme.js 切換,naive-ui 元件另由 App.vue 套 darkTheme) ===== */
+/* 2026-12-23 重排:底色用偏藍的深灰(不帶紫),強調色用藍;這幾個值要跟 scripts/color-tokens.py 的 DARK_* 一致 */
 :root.dark {
   color-scheme: dark;
-  --bg: #0f172a;
-  --card: #1e293b;
-  --text: #e2e8f0;
-  --muted: #94a3b8;
-  --primary: #818cf8;
-  --primary-strong: #a5b4fc;
-  --border: #334155;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --bg: #0e1620;
+  --card: #17212d;
+  --text: #dde5ee;
+  --muted: #93a3b5;
+  --primary: #60a5fa;
+  --primary-strong: #93c5fd;
+  --border: #2b3a4c;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
 
 .dark body {
@@ -344,47 +345,47 @@ button:focus-visible {
 }
 
 .dark .hero {
-  background: radial-gradient(circle at top, #1e1b4b, #0f172a 60%);
+  background: linear-gradient(180deg, #15222f, #0e1620);
 }
 
 .dark pre {
-  background: #020617;
-  color: #e5e7eb;
+  background: #0a1018;
+  color: #dde5ee;
   border: 1px solid var(--border);
 }
 
 .dark thead {
-  background: #243043;
+  background: #1e2a38;
 }
 
 .dark .callout {
-  background: #1e1b4b;
-  border-color: #3730a3;
+  background: #1c3049;
+  border-color: #2b4d7d;
 }
 
 .dark .card:hover {
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
 }
 
 .dark button:not([class*="bg-"]) {
-  background-color: #1e293b;
+  background-color: #17212d;
   color: var(--text);
 }
 
 .dark .official-source-links a[target="_blank"] {
-  border-color: #3b82f6;
-  background: #1e3a8a;
-  color: #bfdbfe;
+  border-color: #2b4d7d;
+  background: #1c3049;
+  color: #b8d5f6;
 }
 
 .dark .official-source-links a[target="_blank"]::before {
-  border-right-color: #3b82f6;
+  border-right-color: #2b4d7d;
   color: #93c5fd;
 }
 
 .dark .official-source-links a[target="_blank"]:hover {
   border-color: #60a5fa;
-  background: #1e40af;
+  background: #213c5f;
   color: #dbeafe;
 }
 
