@@ -89,56 +89,56 @@
 }
 
 :root.dark {
-  --c-bg-amber-100: #383428;
-  --c-bg-amber-200: #483c26;
-  --c-bg-amber-50: #2d2e2a;
-  --c-bg-blue-100: #1c304b;
-  --c-bg-blue-200: #1f3659;
-  --c-bg-blue-50: #1b2b41;
-  --c-bg-emerald-50: #163035;
+  --c-bg-amber-100: #372e1f;
+  --c-bg-amber-200: #413725;
+  --c-bg-amber-50: #31291c;
+  --c-bg-blue-100: #1b2c48;
+  --c-bg-blue-200: #203353;
+  --c-bg-blue-50: #192841;
+  --c-bg-emerald-50: #1c312a;
   --c-bg-gray-100: #1e2a38;
   --c-bg-gray-50: #17212d;
-  --c-bg-green-100: #193a34;
-  --c-bg-green-200: #194538;
-  --c-bg-green-50: #183132;
-  --c-bg-green-900: #14532d;
+  --c-bg-green-100: #1f3728;
+  --c-bg-green-200: #25412f;
+  --c-bg-green-50: #1c3123;
+  --c-bg-green-900: #122319;
   --c-bg-indigo-600: #2563eb;
   --c-bg-neutral-50: #17212d;
-  --c-bg-orange-100: #392d2a;
-  --c-bg-orange-50: #2e292b;
-  --c-bg-orange-900: #7c2d12;
-  --c-bg-red-100: #372630;
-  --c-bg-red-200: #472932;
-  --c-bg-red-50: #2d242f;
-  --c-bg-red-900: #7f1d1d;
-  --c-bg-sky-100: #163549;
-  --c-bg-sky-50: #162e40;
+  --c-bg-orange-100: #37291f;
+  --c-bg-orange-50: #31241c;
+  --c-bg-orange-900: #231912;
+  --c-bg-red-100: #371f1f;
+  --c-bg-red-200: #412525;
+  --c-bg-red-50: #311c1c;
+  --c-bg-red-900: #231212;
+  --c-bg-sky-100: #1b3a48;
+  --c-bg-sky-50: #193441;
   --c-bg-slate-100: #1e2a38;
   --c-bg-slate-50: #17212d;
   --c-bg-slate-800: #0a1018;
   --c-bg-white: #17212d;
-  --c-border-amber-300: #70531f;
+  --c-border-amber-300: #765d32;
   --c-border-amber-400: #ab8827;
   --c-border-amber-500: #ab8827;
-  --c-border-blue-300: #25487d;
+  --c-border-blue-300: #324c76;
   --c-border-blue-400: #4677b2;
   --c-border-blue-500: #4677b2;
   --c-border-emerald-500: #2a9573;
   --c-border-emerald-600: #2a9573;
   --c-border-gray-200: #2b3a4c;
-  --c-border-green-200: #1b6341;
-  --c-border-green-300: #1b6341;
+  --c-border-green-200: #32764b;
+  --c-border-green-300: #32764b;
   --c-border-green-500: #389c63;
   --c-border-indigo-600: #4677b2;
-  --c-border-orange-300: #714224;
+  --c-border-orange-300: #764e32;
   --c-border-orange-400: #ab6a37;
   --c-border-orange-500: #ab6a37;
-  --c-border-red-200: #6d2f36;
-  --c-border-red-300: #6d2f36;
+  --c-border-red-200: #763232;
+  --c-border-red-300: #763232;
   --c-border-red-400: #a95559;
   --c-border-red-500: #a95559;
   --c-border-red-600: #a95559;
-  --c-border-sky-300: #135678;
+  --c-border-sky-300: #326176;
   --c-border-sky-400: #2c86b1;
   --c-border-sky-500: #2c86b1;
   --c-border-slate-200: #2b3a4c;
@@ -177,59 +177,62 @@
 }
 
 /* Tailwind 工具類在夜晚模式的對應(只列內容頁實際用到的) */
-.dark .bg-amber-100 { background-color: #383428; }
-.dark .bg-amber-200 { background-color: #483c26; }
-.dark .bg-amber-50 { background-color: #2d2e2a; }
-.dark .bg-blue-100 { background-color: #1c304b; }
-.dark .bg-blue-200 { background-color: #1f3659; }
-.dark .bg-blue-50 { background-color: #1b2b41; }
-.dark .bg-emerald-50 { background-color: #163035; }
+.dark .bg-amber-100 { background-color: #372e1f; }
+.dark .bg-amber-200 { background-color: #413725; }
+.dark .bg-amber-50 { background-color: #31291c; }
+.dark .bg-blue-100 { background-color: #1b2c48; }
+.dark .bg-blue-200 { background-color: #203353; }
+.dark .bg-blue-50 { background-color: #192841; }
+.dark .bg-emerald-50 { background-color: #1c312a; }
 .dark .bg-gray-100 { background-color: #1e2a38; }
 .dark .hover\:bg-gray-100:hover { background-color: #1e2a38; }
 .dark .bg-gray-50 { background-color: #17212d; }
-.dark .bg-green-100 { background-color: #193a34; }
-.dark .bg-green-200 { background-color: #194538; }
-.dark .bg-green-50 { background-color: #183132; }
-.dark .bg-indigo-100 { background-color: #1c304b; }
+.dark .bg-green-100 { background-color: #1f3728; }
+.dark .bg-green-200 { background-color: #25412f; }
+.dark .bg-green-50 { background-color: #1c3123; }
+.dark .bg-green-900 { background-color: #122319; }
+.dark .bg-indigo-100 { background-color: #1b2c48; }
 .dark .bg-indigo-600 { background-color: #2563eb; }
-.dark .hover\:bg-indigo-700:hover { background-color: #1d4ed8; }
+.dark .hover\:bg-indigo-700:hover { background-color: #121923; }
 .dark .bg-neutral-50 { background-color: #17212d; }
-.dark .bg-orange-100 { background-color: #392d2a; }
-.dark .bg-orange-50 { background-color: #2e292b; }
-.dark .bg-red-100 { background-color: #372630; }
-.dark .bg-red-200 { background-color: #472932; }
-.dark .bg-red-50 { background-color: #2d242f; }
-.dark .bg-rose-50 { background-color: #2d2432; }
-.dark .bg-sky-100 { background-color: #163549; }
-.dark .bg-sky-50 { background-color: #162e40; }
+.dark .bg-orange-100 { background-color: #37291f; }
+.dark .bg-orange-50 { background-color: #31241c; }
+.dark .bg-orange-900 { background-color: #231912; }
+.dark .bg-red-100 { background-color: #371f1f; }
+.dark .bg-red-200 { background-color: #412525; }
+.dark .bg-red-50 { background-color: #311c1c; }
+.dark .bg-red-900 { background-color: #231212; }
+.dark .bg-rose-50 { background-color: #311c1f; }
+.dark .bg-sky-100 { background-color: #1b3a48; }
+.dark .bg-sky-50 { background-color: #193441; }
 .dark .bg-slate-100 { background-color: #1e2a38; }
 .dark .hover\:bg-slate-100:hover { background-color: #1e2a38; }
 .dark .bg-slate-50 { background-color: #17212d; }
 .dark .bg-slate-800 { background-color: #0a1018; }
 .dark .bg-white { background-color: #17212d; }
-.dark .border-amber-300 { border-color: #70531f; }
+.dark .border-amber-300 { border-color: #765d32; }
 .dark .border-amber-400 { border-color: #ab8827; }
 .dark .border-amber-500 { border-color: #ab8827; }
-.dark .border-blue-300 { border-color: #25487d; }
+.dark .border-blue-300 { border-color: #324c76; }
 .dark .border-blue-400 { border-color: #4677b2; }
 .dark .border-blue-500 { border-color: #4677b2; }
 .dark .border-emerald-500 { border-color: #2a9573; }
 .dark .border-emerald-600 { border-color: #2a9573; }
 .dark .border-gray-200 { border-color: #2b3a4c; }
-.dark .border-green-200 { border-color: #1b6341; }
-.dark .border-green-300 { border-color: #1b6341; }
+.dark .border-green-200 { border-color: #32764b; }
+.dark .border-green-300 { border-color: #32764b; }
 .dark .border-green-500 { border-color: #389c63; }
 .dark .border-indigo-600 { border-color: #4677b2; }
-.dark .border-orange-300 { border-color: #714224; }
+.dark .border-orange-300 { border-color: #764e32; }
 .dark .border-orange-400 { border-color: #ab6a37; }
 .dark .border-orange-500 { border-color: #ab6a37; }
-.dark .border-red-200 { border-color: #6d2f36; }
-.dark .border-red-300 { border-color: #6d2f36; }
+.dark .border-red-200 { border-color: #763232; }
+.dark .border-red-300 { border-color: #763232; }
 .dark .border-red-400 { border-color: #a95559; }
 .dark .border-red-500 { border-color: #a95559; }
 .dark .border-red-600 { border-color: #a95559; }
-.dark .border-rose-200 { border-color: #6f2d41; }
-.dark .border-sky-300 { border-color: #135678; }
+.dark .border-rose-200 { border-color: #76323e; }
+.dark .border-sky-300 { border-color: #326176; }
 .dark .border-sky-400 { border-color: #2c86b1; }
 .dark .border-sky-500 { border-color: #2c86b1; }
 .dark .border-slate-200 { border-color: #2b3a4c; }

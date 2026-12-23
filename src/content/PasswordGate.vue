@@ -27,6 +27,8 @@
             padding: '10px 14px',
             border: hasError ? '1.5px solid var(--c-border-red-500)' : '1.5px solid var(--c-border-slate-200)',
             borderRadius: '8px',
+            background: 'var(--c-bg-white)',
+            color: 'var(--c-text-slate-800)',
             fontSize: '0.95rem',
             outline: 'none',
             width: '100%',

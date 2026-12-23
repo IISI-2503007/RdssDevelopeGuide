@@ -3,7 +3,7 @@
 # 也產生 .dark 下 Tailwind 工具類(bg-*/text-*/border-*)的覆寫。
 # 可重複執行:已換成 var() 的不會再動;新增內容若又寫了色碼,再跑一次即可。
 # 用 python -X utf8 scripts/color-tokens.py
-import io, os, re, glob
+import colorsys, io, os, re, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
@@ -50,7 +50,10 @@ DARK_TEXT, DARK_MUTED = "#dde5ee", "#93a3b5"
 DARK_SURFACE = {"white": DARK_CARD, "50": DARK_CARD, "100": DARK_RAISED, "200": "#263445", "300": DARK_BORDER_STRONG}
 DARK_NEUTRAL_BORDER = {"50": DARK_BORDER, "100": DARK_BORDER, "200": DARK_BORDER, "300": DARK_BORDER_STRONG}
 DARK_HUE = {"indigo": "blue", "violet": "blue"}
-TINT_BG = {"50": 0.10, "100": 0.15, "200": 0.22, "300": 0.30}   # 該色 500 染在卡片色上的比例
+# 彩色底:保留該色的色相,飽和度壓低、亮度接近卡片色。
+# 不用「把顏色疊在藍底上」的算法,那樣紅色、玫瑰色會被藍底帶成紫色。
+TINT_SAT = 0.28
+TINT_LIGHT = {"50": 0.15, "100": 0.17, "200": 0.20, "300": 0.24}
 
 
 def blend(top, base, ratio):
@@ -58,6 +61,13 @@ def blend(top, base, ratio):
     t = [int(top[i:i + 2], 16) for i in (1, 3, 5)]
     b = [int(base[i:i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(x * ratio + y * (1 - ratio)):02x}" for x, y in zip(t, b))
+
+
+def tint(color, sat, light):
+    """取 color 的色相,換成指定的飽和度與亮度,回傳 #rrggbb。"""
+    r, g, b = (int(color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    h, _, _ = colorsys.rgb_to_hls(r, g, b)
+    return "#" + "".join(f"{round(v * 255):02x}" for v in colorsys.hls_to_rgb(h, light, sat))
 
 
 def dark_value(role, hue, shade):
@@ -83,12 +93,17 @@ def dark_value(role, hue, shade):
             return TOKEN2HEX[(hue, "400")]
         return TOKEN2HEX[(hue, shade)]
     if role == "bg":
-        if shade in TINT_BG:
-            return blend(TOKEN2HEX[(hue, "500")], DARK_CARD, TINT_BG[shade])
+        if shade in TINT_LIGHT:
+            # 藍、天藍跟底色同色相,照一般的淡度會跟卡片分不出來,所以飽和度與亮度各加一點
+            if hue in ("blue", "sky"):
+                return tint(TOKEN2HEX[(hue, "500")], 0.45, TINT_LIGHT[shade] + 0.025)
+            return tint(TOKEN2HEX[(hue, "500")], TINT_SAT, TINT_LIGHT[shade])
+        if n >= 700:      # 白天當深色程式碼區塊用的(紅 900、綠 900):夜晚改成比卡片更深、只帶一點該色
+            return tint(TOKEN2HEX[(hue, "500")], 0.32, 0.105)
         return TOKEN2HEX[(hue, shade)]
     if role == "border":
         if n <= 300:
-            return blend(TOKEN2HEX[(hue, "500")], DARK_CARD, 0.40)
+            return tint(TOKEN2HEX[(hue, "500")], 0.40, 0.33)
         if n <= 600:
             return blend(TOKEN2HEX[(hue, "400")], DARK_CARD, 0.65)
         return TOKEN2HEX[(hue, shade)]
@@ -208,8 +223,6 @@ for hover, kind, hue, shade in sorted(tw, key=lambda t: (t[1], t[2], t[3] or "",
         # 白天夜晚同值的不用覆寫;靛紫在夜晚要換成藍,所以每一階都要列
         if hue not in DARK_HUE:
             if kind == "bg" and 400 <= n < 700:
-                continue
-            if kind == "bg" and n >= 700 and hue not in NEUTRAL:
                 continue
             if kind == "text" and n <= 300:
                 continue
